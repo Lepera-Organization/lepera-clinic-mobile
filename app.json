@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Leperapia Paciente",
+    "slug": "lepera-clinic-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "leperapiapaciente",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.leperapia.paciente"
+    },
+    "android": {
+      "package": "com.leperapia.paciente"
+    },
+    "web": {
+      "output": "static"
+    },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

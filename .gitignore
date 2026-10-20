@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+dist/
+dist-web/
+web-build/
+outputs/
+work/
+.env
+.env.*
+!.env.example
+*.log
+android/
+ios/
+.DS_Store
+*.tsbuildinfo
