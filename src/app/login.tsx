@@ -1,9 +1,18 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Linking,
+  Platform,
+  StyleSheet,
+  View,
+} from "react-native";
 import { Button, Card, HelperText, Text, TextInput } from "react-native-paper";
 import { Screen } from "@/components/screen";
 import { useAuth } from "@/providers/auth";
 import { messageFor } from "@/lib/api";
+
+const clinicSite = "https://lepera-clinic.vercel.app";
+
 export default function LoginScreen() {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
@@ -12,6 +21,7 @@ export default function LoginScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function submit() {
+    if (saving) return;
     if (!email.trim() || !password) {
       setError("Informe seu e-mail e sua senha.");
       return;
@@ -27,18 +37,26 @@ export default function LoginScreen() {
       setSaving(false);
     }
   }
+  function openClinicPage(path: "/auth/forgot-password" | "/auth/register") {
+    void Linking.openURL(`${clinicSite}${path}`).catch(() => {
+      setError("Não foi possível abrir o site da clínica. Tente novamente.");
+    });
+  }
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <Screen
-        title="Seu cuidado, por perto"
-        subtitle="Acesse suas consultas e acompanhe a clínica pelo aplicativo."
+        branded
+        title="Bem-vindo de volta!"
+        subtitle="Entre para acompanhar suas consultas e continuar sua jornada de cuidado."
       >
-        <Card>
+        <Card mode="outlined" style={styles.form}>
           <Card.Content style={{ gap: 16 }}>
-            <Text variant="titleLarge">Entrar na conta</Text>
+            <Text variant="titleLarge" accessibilityRole="header">
+              Entrar na conta
+            </Text>
             <TextInput
               label="E-mail"
               mode="outlined"
@@ -49,6 +67,7 @@ export default function LoginScreen() {
               keyboardType="email-address"
               autoComplete="email"
               textContentType="emailAddress"
+              accessibilityLabel="E-mail"
               disabled={saving}
             />
             <TextInput
@@ -61,6 +80,7 @@ export default function LoginScreen() {
               autoCorrect={false}
               autoComplete="current-password"
               textContentType="password"
+              accessibilityLabel="Senha"
               disabled={saving}
               onSubmitEditing={() => void submit()}
               returnKeyType="go"
@@ -74,6 +94,15 @@ export default function LoginScreen() {
                 />
               }
             />
+            <Button
+              mode="text"
+              style={styles.recovery}
+              contentStyle={styles.touchTarget}
+              disabled={saving}
+              onPress={() => openClinicPage("/auth/forgot-password")}
+            >
+              Esqueci minha senha
+            </Button>
             {error ? (
               <HelperText type="error" visible accessibilityRole="alert">
                 {error}
@@ -84,17 +113,38 @@ export default function LoginScreen() {
               loading={saving}
               disabled={saving}
               onPress={() => void submit()}
-              contentStyle={{ minHeight: 48 }}
+              icon="arrow-right"
+              contentStyle={styles.submit}
             >
               Entrar
             </Button>
           </Card.Content>
         </Card>
-        <Text variant="bodyMedium">
-          Use a conta de paciente já cadastrada na clínica. A equipe continua
-          acessando o portal web.
-        </Text>
+        <View style={styles.signup}>
+          <Text variant="bodyMedium">Ainda não tem cadastro?</Text>
+          <Button
+            mode="text"
+            contentStyle={styles.touchTarget}
+            disabled={saving}
+            onPress={() => openClinicPage("/auth/register")}
+          >
+            Criar conta no site
+          </Button>
+        </View>
       </Screen>
     </KeyboardAvoidingView>
   );
 }
+
+const styles = StyleSheet.create({
+  form: { alignSelf: "center", width: "100%", maxWidth: 440 },
+  recovery: { alignSelf: "flex-end", marginTop: -8 },
+  touchTarget: { minHeight: 44 },
+  submit: { minHeight: 48, flexDirection: "row-reverse" },
+  signup: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+});

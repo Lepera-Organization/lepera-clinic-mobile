@@ -3,10 +3,11 @@ import { Card, Chip, Text } from "react-native-paper";
 import { useAuth } from "@/providers/auth";
 import {
   AppointmentsSchema,
+  MODALITY_LABELS,
   RequestsSchema,
   STATUS_LABELS,
 } from "@/lib/contracts";
-import { formatDate } from "@/lib/dates";
+import { formatDate, formatDateTime } from "@/lib/dates";
 import { useResource } from "@/hooks/use-resource";
 import { AppointmentCard } from "@/components/appointment-card";
 import { EmptyCard, ErrorCard, Loading, Screen } from "@/components/screen";
@@ -14,6 +15,7 @@ const SHIFT_LABELS: Record<string, string> = {
   MORNING: "Manhã",
   AFTERNOON: "Tarde",
   EVENING: "Noite",
+  INDIFFERENT: "Qualquer turno",
 };
 export default function AppointmentsScreen() {
   const { request } = useAuth();
@@ -64,14 +66,21 @@ export default function AppointmentsScreen() {
                     {item.preferredDoctor?.user.name ??
                       "Sem preferência de profissional"}
                   </Text>
-                  <Text>
-                    {item.preferredDate
-                      ? formatDate(item.preferredDate)
-                      : "Data a combinar"}
-                    {item.preferredShift
-                      ? ` · ${SHIFT_LABELS[item.preferredShift] ?? item.preferredShift}`
-                      : ""}
-                  </Text>
+                  {item.requestedStartDatetime ? (
+                    <Text>
+                      {formatDateTime(item.requestedStartDatetime)}
+                      {item.modality ? ` · ${MODALITY_LABELS[item.modality]}` : ""}
+                    </Text>
+                  ) : (
+                    <Text>
+                      {item.preferredDate
+                        ? formatDate(`${item.preferredDate.slice(0, 10)}T12:00:00Z`)
+                        : "Data a combinar"}
+                      {item.preferredShift
+                        ? ` · ${SHIFT_LABELS[item.preferredShift] ?? item.preferredShift}`
+                        : ""}
+                    </Text>
+                  )}
                   {item.reason ? <Text>{item.reason}</Text> : null}
                 </Card.Content>
               </Card>

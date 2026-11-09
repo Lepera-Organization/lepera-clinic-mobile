@@ -45,8 +45,10 @@ export default function HomeScreen() {
   ] as const;
   return (
     <Screen
-      title={`Olá, ${session?.user.name.split(" ")[0] ?? "paciente"}`}
-      subtitle="Acompanhe seus próximos cuidados."
+      branded
+      onProfilePress={() => router.navigate("/profile")}
+      title={`Olá, ${session?.user.name.trim().split(/\s+/)[0] || "paciente"}!`}
+      subtitle="Que bom te ver por aqui. Sua jornada de cuidado continua."
       refreshing={loading}
       onRefresh={reload}
     >
@@ -56,9 +58,11 @@ export default function HomeScreen() {
         <ErrorCard message={error} retry={reload} />
       ) : data ? (
         <>
-          <Text variant="titleLarge">Próxima consulta</Text>
+          <Text variant="titleLarge" accessibilityRole="header">
+            Sua próxima sessão
+          </Text>
           {upcoming[0] ? (
-            <AppointmentCard appointment={upcoming[0]} />
+            <AppointmentCard appointment={upcoming[0]} featured />
           ) : (
             <EmptyCard
               title="Agenda livre por enquanto"
@@ -78,12 +82,14 @@ export default function HomeScreen() {
           <Button
             mode="contained"
             icon="calendar-search"
+            contentStyle={{ minHeight: 48 }}
             onPress={() => router.navigate("/calendar")}
           >
             Ver calendário e horários livres
           </Button>
           <Button
             mode="outlined"
+            contentStyle={{ minHeight: 44 }}
             onPress={() => router.navigate("/appointments")}
           >
             Acompanhar minhas solicitações
