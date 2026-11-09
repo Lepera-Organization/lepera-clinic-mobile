@@ -1,6 +1,9 @@
+const defaultApiUrl =
+  process.env.EXPO_PUBLIC_REQUIRE_API_URL === "1"
+    ? ""
+    : "https://lepera-clinic-backend.vercel.app/api";
 export const API_URL = (
-  process.env.EXPO_PUBLIC_API_URL ??
-  "https://lepera-clinic-backend.vercel.app/api"
+  process.env.EXPO_PUBLIC_API_URL?.trim() || defaultApiUrl
 ).replace(/\/$/, "");
 export class ApiError extends Error {
   constructor(
@@ -27,6 +30,9 @@ export async function fetchJson(
   token?: string,
   init: RequestInit = {},
 ): Promise<unknown> {
+  if (!API_URL) {
+    throw new ApiError(0, "Configure a API do ambiente de teste para entrar.");
+  }
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20000);
   try {
