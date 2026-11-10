@@ -85,6 +85,25 @@ npx eas-cli@latest build --platform android --profile production
 
 `development` gera um cliente para abrir o projeto com `npm start -- --dev-client --lan`. `preview` gera um APK de distribuição interna. `production` gera um AAB com numeração remota do Android. Registre o commit junto ao APK entregue para teste. [Configuração do EAS Build](https://docs.expo.dev/build/eas-json/)
 
+### APK de demonstração na rede local
+
+Quando houver um APK em [Releases](https://github.com/GuxtavoPereira/lepera-clinic-mobile/releases), baixe o arquivo no Android e abra-o para instalar **Leperapia Paciente (Prévia)**. A instalação é separada da edição normal. O aplicativo abre sem Expo Go ou Metro. Para entrar e consultar horários, mantenha o dispositivo na rede da API de demonstração indicada na release. Use somente contas fictícias.
+
+Para recompilar com seu próprio banco de demonstração, prepare o Android SDK e o Java conforme a documentação do Expo. Use uma cópia limpa do repositório para que os arquivos nativos sejam gerados para a variante certa. Com a API isolada já acessível na rede local, rode no PowerShell:
+
+```powershell
+npm.cmd ci
+$env:EXPO_PUBLIC_LEPERAPIA_LAN_PREVIEW = "1"
+$env:EXPO_PUBLIC_REQUIRE_API_URL = "1"
+$env:EXPO_PUBLIC_API_URL = "http://192.168.1.100:3333/api"
+npx.cmd expo prebuild --platform android --no-install
+Push-Location android
+.\gradlew.bat :app:assembleRelease
+Pop-Location
+```
+
+Troque o IP e a porta pelos da sua API. O APK sai em `android/app/build/outputs/apk/release/`. A opção de prévia permite HTTP apenas no IP privado configurado, oculta os links de cadastro e recuperação que abririam o site público e impede o uso da API padrão. A assinatura local serve para testes. [Compilação local do Expo](https://docs.expo.dev/guides/local-app-development/) · [API, migrações e seed de demonstração](https://github.com/GuxtavoPereira/lepera-clinic)
+
 ## Sessão e privacidade
 
 Em Android/iOS, **somente o token** é persistido no SecureStore; a senha nunca é salva pelo aplicativo. Na abertura, a conta é confirmada novamente com `GET /profile/me`. Um retorno 401 em chamada autenticada encerra a sessão local. Falhas de conexão ao restaurar a sessão permitem tentar novamente sem apagar o token.

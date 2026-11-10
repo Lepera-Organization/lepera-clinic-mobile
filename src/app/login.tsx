@@ -20,6 +20,7 @@ import { messageFor } from "@/lib/api";
 import { useTheme } from "@/providers/theme";
 
 const clinicSite = "https://lepera-clinic.vercel.app";
+const lanPreview = process.env.EXPO_PUBLIC_LEPERAPIA_LAN_PREVIEW === "1";
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -91,7 +92,9 @@ export default function LoginScreen() {
                   variant="bodySmall"
                   style={{ color: colors.onSurfaceVariant }}
                 >
-                  Portal do paciente
+                  {lanPreview
+                    ? "Prévia. Use apenas contas de teste."
+                    : "Portal do paciente"}
                 </Text>
               </View>
             </View>
@@ -140,15 +143,17 @@ export default function LoginScreen() {
                 />
               }
             />
-            <Button
-              mode="text"
-              style={styles.recovery}
-              contentStyle={styles.touchTarget}
-              disabled={saving}
-              onPress={() => openClinicPage("/auth/forgot-password")}
-            >
-              Esqueci minha senha
-            </Button>
+            {!lanPreview ? (
+              <Button
+                mode="text"
+                style={styles.recovery}
+                contentStyle={styles.touchTarget}
+                disabled={saving}
+                onPress={() => openClinicPage("/auth/forgot-password")}
+              >
+                Esqueci minha senha
+              </Button>
+            ) : null}
             {error ? (
               <HelperText type="error" visible accessibilityRole="alert">
                 {error}
@@ -167,19 +172,21 @@ export default function LoginScreen() {
             </Button>
           </Card.Content>
         </Card>
-        <View style={styles.signup}>
-          <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
-            Ainda não tem cadastro?
-          </Text>
-          <Button
-            mode="text"
-            contentStyle={styles.touchTarget}
-            disabled={saving}
-            onPress={() => openClinicPage("/auth/register")}
-          >
-            Criar conta no site
-          </Button>
-        </View>
+        {!lanPreview ? (
+          <View style={styles.signup}>
+            <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+              Ainda não tem cadastro?
+            </Text>
+            <Button
+              mode="text"
+              contentStyle={styles.touchTarget}
+              disabled={saving}
+              onPress={() => openClinicPage("/auth/register")}
+            >
+              Criar conta no site
+            </Button>
+          </View>
+        ) : null}
       </Screen>
     </KeyboardAvoidingView>
   );
