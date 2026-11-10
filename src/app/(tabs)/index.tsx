@@ -1,14 +1,22 @@
 import { useCallback } from "react";
 import { router } from "expo-router";
-import { View } from "react-native";
-import { Button, Card, Text } from "react-native-paper";
+import { StyleSheet, View } from "react-native";
+import { Button, Card, Icon, Text } from "react-native-paper";
 import { useAuth } from "@/providers/auth";
 import { AppointmentsSchema, RequestsSchema } from "@/lib/contracts";
 import { useResource } from "@/hooks/use-resource";
 import { AppointmentCard } from "@/components/appointment-card";
-import { EmptyCard, ErrorCard, Loading, Screen } from "@/components/screen";
+import {
+  EmptyCard,
+  ErrorCard,
+  Loading,
+  Screen,
+  SectionHeading,
+} from "@/components/screen";
+import { useTheme } from "@/providers/theme";
 export default function HomeScreen() {
   const { session, request } = useAuth();
+  const { colors } = useTheme();
   const load = useCallback(async () => {
     const [rawAppointments, rawRequests] = await Promise.all([
       request("/appointments/mine"),
@@ -32,15 +40,17 @@ export default function HomeScreen() {
         (a, b) => Date.parse(a.startDatetime) - Date.parse(b.startDatetime),
       ) ?? [];
   const counts = [
-    ["Consultas futuras", upcoming.length],
+    ["Consultas futuras", upcoming.length, "calendar-outline"],
     [
       "Realizadas",
       data?.appointments.filter((item) => item.status === "COMPLETED").length ??
         0,
+      "check-circle-outline",
     ],
     [
       "Pedidos em análise",
       data?.requests.filter((item) => item.status === "PENDING").length ?? 0,
+      "clock-outline",
     ],
   ] as const;
   return (
@@ -58,44 +68,79 @@ export default function HomeScreen() {
         <ErrorCard message={error} retry={reload} />
       ) : data ? (
         <>
-          <Text variant="titleLarge" accessibilityRole="header">
-            Sua próxima sessão
-          </Text>
-          {upcoming[0] ? (
-            <AppointmentCard appointment={upcoming[0]} featured />
-          ) : (
-            <EmptyCard
-              title="Agenda livre por enquanto"
-              description="Consulte os horários livres e envie uma solicitação para a recepção."
-            />
-          )}
-          <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-            {counts.map(([label, value]) => (
-              <Card key={label} style={{ flexGrow: 1, flexBasis: 110 }}>
-                <Card.Content style={{ gap: 6 }}>
-                  <Text variant="headlineMedium">{value}</Text>
-                  <Text variant="labelMedium">{label}</Text>
-                </Card.Content>
-              </Card>
-            ))}
+          <View style={styles.section}>
+            <SectionHeading title="Sua próxima sessão" />
+            {upcoming[0] ? (
+              <AppointmentCard appointment={upcoming[0]} featured />
+            ) : (
+              <EmptyCard
+                title="Agenda livre por enquanto"
+                description="Consulte os horários livres e envie uma solicitação para a recepção."
+              />
+            )}
           </View>
-          <Button
-            mode="contained"
-            icon="calendar-search"
-            contentStyle={{ minHeight: 48 }}
-            onPress={() => router.navigate("/calendar")}
-          >
-            Ver calendário e horários livres
-          </Button>
-          <Button
-            mode="outlined"
-            contentStyle={{ minHeight: 44 }}
-            onPress={() => router.navigate("/appointments")}
-          >
-            Acompanhar minhas solicitações
-          </Button>
+          <View style={styles.actions}>
+            <Button
+              mode="contained"
+              icon="calendar-search"
+              style={styles.button}
+              contentStyle={styles.primaryButton}
+              onPress={() => router.navigate("/calendar")}
+            >
+              Ver calendário e horários livres
+            </Button>
+            <Button
+              mode="outlined"
+              icon="clipboard-text-outline"
+              style={[styles.button, { borderColor: colors.outlineVariant }]}
+              contentStyle={styles.secondaryButton}
+              onPress={() => router.navigate("/appointments")}
+            >
+              Acompanhar minhas solicitações
+            </Button>
+          </View>
+          <View style={styles.section}>
+            <SectionHeading title="Seu acompanhamento" />
+            <View style={styles.metrics}>
+              {counts.map(([label, value, icon]) => (
+                <Card
+                  key={label}
+                  mode="outlined"
+                  style={[
+                    styles.metric,
+                    { borderColor: colors.outlineVariant },
+                  ]}
+                >
+                  <Card.Content style={styles.metricContent}>
+                    <Icon source={icon} size={18} color={colors.primary} />
+                    <Text variant="headlineSmall" style={styles.metricValue}>
+                      {value}
+                    </Text>
+                    <Text
+                      variant="labelMedium"
+                      style={{ color: colors.onSurfaceVariant }}
+                    >
+                      {label}
+                    </Text>
+                  </Card.Content>
+                </Card>
+              ))}
+            </View>
+          </View>
         </>
       ) : null}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  section: { gap: 12 },
+  actions: { gap: 8 },
+  button: { borderRadius: 14 },
+  primaryButton: { minHeight: 48 },
+  secondaryButton: { minHeight: 44 },
+  metrics: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  metric: { flexGrow: 1, flexBasis: 84, borderRadius: 16 },
+  metricContent: { gap: 4, paddingHorizontal: 10, paddingVertical: 10 },
+  metricValue: { fontWeight: "700", fontVariant: ["tabular-nums"] },
+});

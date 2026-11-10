@@ -1,72 +1,83 @@
 import { Tabs } from "expo-router";
+import { StyleSheet, View } from "react-native";
 import { Icon } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/providers/theme";
+
+const tabs = [
+  { name: "index", title: "Início", icon: "home-outline", activeIcon: "home" },
+  {
+    name: "appointments",
+    title: "Consultas",
+    icon: "clipboard-text-outline",
+    activeIcon: "clipboard-text",
+  },
+  {
+    name: "calendar",
+    title: "Calendário",
+    icon: "calendar-month-outline",
+    activeIcon: "calendar-month",
+  },
+  {
+    name: "profile",
+    title: "Perfil",
+    icon: "account-outline",
+    activeIcon: "account",
+  },
+] as const;
+
 export default function TabsLayout() {
-  const theme = useTheme();
+  const { colors } = useTheme();
+  const { bottom } = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.primary,
-        tabBarInactiveTintColor: theme.colors.onSurfaceVariant,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.onSurfaceVariant,
+        tabBarHideOnKeyboard: true,
+        tabBarLabelStyle: styles.label,
         tabBarStyle: {
-          backgroundColor: theme.colors.surface,
-          borderTopColor: theme.colors.outlineVariant,
+          height: 58 + bottom,
+          backgroundColor: colors.surface,
+          borderTopColor: colors.outlineVariant,
         },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Início",
-          tabBarIcon: ({ color, size }) => (
-            <Icon
-              source="home-outline"
-              color={typeof color === "string" ? color : theme.colors.primary}
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="appointments"
-        options={{
-          title: "Consultas",
-          tabBarIcon: ({ color, size }) => (
-            <Icon
-              source="calendar-check-outline"
-              color={typeof color === "string" ? color : theme.colors.primary}
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="calendar"
-        options={{
-          title: "Calendário",
-          tabBarIcon: ({ color, size }) => (
-            <Icon
-              source="calendar-month-outline"
-              color={typeof color === "string" ? color : theme.colors.primary}
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Perfil",
-          tabBarIcon: ({ color, size }) => (
-            <Icon
-              source="account-outline"
-              color={typeof color === "string" ? color : theme.colors.primary}
-              size={size}
-            />
-          ),
-        }}
-      />
+      {tabs.map(({ name, title, icon, activeIcon }) => (
+        <Tabs.Screen
+          key={name}
+          name={name}
+          options={{
+            title,
+            tabBarIcon: ({ color, focused }) => (
+              <View
+                style={[
+                  styles.indicator,
+                  focused && { backgroundColor: colors.primaryContainer },
+                ]}
+              >
+                <Icon
+                  source={focused ? activeIcon : icon}
+                  color={typeof color === "string" ? color : colors.primary}
+                  size={22}
+                />
+              </View>
+            ),
+          }}
+        />
+      ))}
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  label: { fontWeight: "600", fontSize: 11 },
+  indicator: {
+    width: 48,
+    height: 28,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

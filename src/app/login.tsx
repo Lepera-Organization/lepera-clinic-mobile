@@ -6,15 +6,24 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import { Button, Card, HelperText, Text, TextInput } from "react-native-paper";
+import {
+  Button,
+  Card,
+  HelperText,
+  Icon,
+  Text,
+  TextInput,
+} from "react-native-paper";
 import { Screen } from "@/components/screen";
 import { useAuth } from "@/providers/auth";
 import { messageFor } from "@/lib/api";
+import { useTheme } from "@/providers/theme";
 
 const clinicSite = "https://lepera-clinic.vercel.app";
 
 export default function LoginScreen() {
   const { login } = useAuth();
+  const { colors } = useTheme();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -52,16 +61,48 @@ export default function LoginScreen() {
         title="Bem-vindo de volta!"
         subtitle="Entre para acompanhar suas consultas e continuar sua jornada de cuidado."
       >
-        <Card mode="outlined" style={styles.form}>
-          <Card.Content style={{ gap: 16 }}>
-            <Text variant="titleLarge" accessibilityRole="header">
-              Entrar na conta
-            </Text>
+        <Card
+          mode="outlined"
+          style={[styles.form, { borderColor: colors.outlineVariant }]}
+        >
+          <Card.Content style={styles.fields}>
+            <View style={styles.formHeading}>
+              <View
+                style={[
+                  styles.formIcon,
+                  { backgroundColor: colors.primaryContainer },
+                ]}
+              >
+                <Icon
+                  source="lock-outline"
+                  size={22}
+                  color={colors.onPrimaryContainer}
+                />
+              </View>
+              <View style={styles.formTitle}>
+                <Text
+                  variant="titleLarge"
+                  accessibilityRole="header"
+                  style={{ fontWeight: "700" }}
+                >
+                  Entrar na conta
+                </Text>
+                <Text
+                  variant="bodySmall"
+                  style={{ color: colors.onSurfaceVariant }}
+                >
+                  Portal do paciente
+                </Text>
+              </View>
+            </View>
             <TextInput
               label="E-mail"
               mode="outlined"
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(value) => {
+                setEmail(value);
+                setError(null);
+              }}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="email-address"
@@ -69,12 +110,16 @@ export default function LoginScreen() {
               textContentType="emailAddress"
               accessibilityLabel="E-mail"
               disabled={saving}
+              outlineStyle={styles.fieldOutline}
             />
             <TextInput
               label="Senha"
               mode="outlined"
               value={password}
-              onChangeText={setPassword}
+              onChangeText={(value) => {
+                setPassword(value);
+                setError(null);
+              }}
               secureTextEntry={!showPassword}
               autoCapitalize="none"
               autoCorrect={false}
@@ -84,6 +129,7 @@ export default function LoginScreen() {
               disabled={saving}
               onSubmitEditing={() => void submit()}
               returnKeyType="go"
+              outlineStyle={styles.fieldOutline}
               right={
                 <TextInput.Icon
                   icon={showPassword ? "eye-off" : "eye"}
@@ -114,6 +160,7 @@ export default function LoginScreen() {
               disabled={saving}
               onPress={() => void submit()}
               icon="arrow-right"
+              style={styles.submitButton}
               contentStyle={styles.submit}
             >
               Entrar
@@ -121,7 +168,9 @@ export default function LoginScreen() {
           </Card.Content>
         </Card>
         <View style={styles.signup}>
-          <Text variant="bodyMedium">Ainda não tem cadastro?</Text>
+          <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+            Ainda não tem cadastro?
+          </Text>
           <Button
             mode="text"
             contentStyle={styles.touchTarget}
@@ -137,10 +186,27 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  form: { alignSelf: "center", width: "100%", maxWidth: 440 },
+  form: { alignSelf: "center", width: "100%", maxWidth: 440, borderRadius: 22 },
+  fields: { gap: 14, paddingVertical: 18 },
+  formHeading: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 2,
+  },
+  formIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  formTitle: { flex: 1, gap: 2 },
+  fieldOutline: { borderRadius: 13 },
   recovery: { alignSelf: "flex-end", marginTop: -8 },
   touchTarget: { minHeight: 44 },
   submit: { minHeight: 48, flexDirection: "row-reverse" },
+  submitButton: { borderRadius: 14 },
   signup: {
     flexDirection: "row",
     flexWrap: "wrap",

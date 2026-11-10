@@ -44,10 +44,10 @@ export function Screen({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           padding: 20,
-          paddingBottom: 36,
-          gap: 18,
+          paddingBottom: 32,
+          gap: 20,
           width: "100%",
-          maxWidth: 760,
+          maxWidth: 720,
           alignSelf: "center",
         }}
         refreshControl={
@@ -64,7 +64,12 @@ export function Screen({
         <View
           style={[
             styles.header,
-            branded && [styles.branded, { backgroundColor: brandFill }],
+            branded
+              ? [styles.branded, { backgroundColor: brandFill }]
+              : {
+                  borderBottomWidth: 1,
+                  borderBottomColor: theme.colors.outlineVariant,
+                },
           ]}
         >
           {branded && (
@@ -75,12 +80,30 @@ export function Screen({
           )}
           <View style={styles.headerRow}>
             <View style={styles.brand}>
-              {branded && <Icon source="heart-pulse" size={21} color={brandInk} />}
+              <View
+                style={[
+                  styles.brandMark,
+                  {
+                    backgroundColor: branded
+                      ? `${brandInk}24`
+                      : theme.colors.primaryContainer,
+                  },
+                ]}
+              >
+                <Icon
+                  source="heart-pulse"
+                  size={20}
+                  color={branded ? brandInk : theme.colors.onPrimaryContainer}
+                />
+              </View>
               <Text
                 variant="labelLarge"
-                style={{ color: branded ? brandInk : theme.colors.primary }}
+                style={{
+                  color: branded ? brandInk : theme.colors.primary,
+                  fontWeight: "700",
+                }}
               >
-                {branded ? "Leperapia Clinic" : "LEPERAPIA · PACIENTE"}
+                Leperapia Clinic
               </Text>
             </View>
             {onProfilePress && (
@@ -106,7 +129,10 @@ export function Screen({
             <Text
               variant="headlineMedium"
               accessibilityRole="header"
-              style={branded && { color: brandInk, fontWeight: "700" }}
+              style={{
+                color: branded ? brandInk : theme.colors.onSurface,
+                fontWeight: "700",
+              }}
             >
               {title}
             </Text>
@@ -129,19 +155,26 @@ export function Screen({
 }
 
 const styles = StyleSheet.create({
-  header: { gap: 8 },
+  header: { gap: 12, paddingBottom: 16 },
   branded: {
     marginHorizontal: -20,
     marginTop: -20,
     paddingHorizontal: 22,
-    paddingTop: 16,
-    paddingBottom: 26,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    paddingTop: 18,
+    paddingBottom: 27,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
     overflow: "hidden",
   },
   headerRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   brand: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8 },
+  brandMark: {
+    width: 34,
+    height: 34,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 12,
+  },
   heading: { gap: 6, maxWidth: 480 },
   action: { width: 44, height: 44, margin: 0 },
   orbit: {
@@ -155,11 +188,59 @@ const styles = StyleSheet.create({
     opacity: 0.13,
   },
 });
+
+export function SectionHeading({
+  title,
+  subtitle,
+  count,
+}: {
+  title: string;
+  subtitle?: string;
+  count?: number;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ gap: 5 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Text
+          variant="titleLarge"
+          accessibilityRole="header"
+          style={{ flexShrink: 1, fontWeight: "700" }}
+        >
+          {title}
+        </Text>
+        {count !== undefined && (
+          <Text
+            variant="labelMedium"
+            style={{
+              color: colors.onSecondaryContainer,
+              backgroundColor: colors.secondaryContainer,
+              borderRadius: 99,
+              paddingHorizontal: 8,
+              paddingVertical: 3,
+            }}
+          >
+            {count}
+          </Text>
+        )}
+      </View>
+      {subtitle && (
+        <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+          {subtitle}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 export function Loading() {
+  const { colors } = useTheme();
   return (
     <View style={{ padding: 32, gap: 12, alignItems: "center" }}>
       <ActivityIndicator />
-      <Text>Carregando dados da clínica…</Text>
+      <Text style={{ color: colors.onSurfaceVariant }}>
+        Carregando dados da clínica…
+      </Text>
     </View>
   );
 }
@@ -172,15 +253,27 @@ export function ErrorCard({
 }) {
   const theme = useTheme();
   return (
-    <Card style={{ backgroundColor: theme.colors.errorContainer }}>
+    <Card
+      mode="contained"
+      style={{ backgroundColor: theme.colors.errorContainer, borderRadius: 20 }}
+    >
       <Card.Content style={{ gap: 12 }}>
+        <Icon
+          source="alert-circle-outline"
+          size={22}
+          color={theme.colors.onErrorContainer}
+        />
         <Text
           accessibilityRole="alert"
           style={{ color: theme.colors.onErrorContainer }}
         >
           {message}
         </Text>
-        <Button mode="outlined" onPress={retry}>
+        <Button
+          mode="outlined"
+          textColor={theme.colors.onErrorContainer}
+          onPress={retry}
+        >
           Tentar novamente
         </Button>
       </Card.Content>
@@ -194,11 +287,18 @@ export function EmptyCard({
   title: string;
   description: string;
 }) {
+  const { colors } = useTheme();
   return (
-    <Card mode="outlined">
+    <Card
+      mode="outlined"
+      style={{ borderColor: colors.outlineVariant, borderRadius: 20 }}
+    >
       <Card.Content style={{ gap: 8 }}>
-        <Text variant="titleMedium">{title}</Text>
-        <Text>{description}</Text>
+        <Icon source="inbox-outline" size={24} color={colors.primary} />
+        <Text variant="titleMedium" style={{ fontWeight: "700" }}>
+          {title}
+        </Text>
+        <Text style={{ color: colors.onSurfaceVariant }}>{description}</Text>
       </Card.Content>
     </Card>
   );
