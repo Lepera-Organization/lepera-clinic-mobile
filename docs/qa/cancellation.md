@@ -46,6 +46,8 @@ Resultados/capturas locais ficam em `work/cancellation-qa/`, ignorados pelo Git.
 
 ## Limites
 
+Em 15/11, a compatibilidade passou a exigir as correções do Expo **58.0.25**. O lockfile foi atualizado com `expo install --fix`, e os plugins oficiais de splash/status bar foram declarados no `app.json`. Tipos, lint, seis testes, compatibilidade de dependências, Expo Doctor **20/20** e exportações web/Android passaram novamente. A auditoria não encontrou nível alto/crítico; há **10 alertas moderados** na árvore de dependências (`minimatch` via ferramentas Expo/ESLint), ainda pendentes de avaliação/correção sem rebaixar o SDK.
+
 - A prévia web e os testes da API não substituem Android físico, TalkBack, teclado e rede reais. Esse aceite continua pendente.
 - O APK publicado `v0.1.0-preview.1` não foi recompilado nesta etapa e não contém esta função.
 - O cancelamento só aparece em **Minhas consultas**; as demais abas recarregam os dados ao serem abertas.

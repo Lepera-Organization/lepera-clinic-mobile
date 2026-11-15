@@ -148,6 +148,8 @@ Na rodada de 14/11, consolidada em **15/11/2026**, o cancelamento passou em seis
 
 O APK `v0.1.0-preview.1` publicado corresponde ao commit `a7fe849` e **ainda não inclui o cancelamento**. Esta melhoria pode ser visualizada executando o código atualizado no Expo; uma nova build Android será necessária para disponibilizá-la no APK. A exportação Android verifica o bundle, mas não gera um APK instalado.
 
+Em 15/11/2026, as dependências foram alinhadas ao **Expo 58.0.25**. Lint, tipos, seis testes de regras, cinco cenários de interface, Expo Doctor 20/20 e exportações web/Android passaram novamente. A auditoria não encontrou alertas altos/críticos; os dez alertas moderados transitivos estão registrados nas [evidências](docs/qa/cancellation.md#limites).
+
 ## Organização
 
 ```text
