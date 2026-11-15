@@ -39,6 +39,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "check-types": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "export:web": "expo export --platform web --output-dir dist-web",
     "export:android": "expo export --platform android --output-dir work/android-export"
   },

@@ -1,24 +1,29 @@
-import { Card, Icon, Text } from "react-native-paper";
+import { Button, Card, Icon, Text } from "react-native-paper";
 import { StyleSheet, View } from "react-native";
 import { type Appointment, MODALITY_LABELS } from "@/lib/contracts";
 import { formatDateTime } from "@/lib/dates";
 import { useTheme } from "@/providers/theme";
 import { StatusPill } from "@/components/status-pill";
+import { patientCancellationState } from "@/lib/appointment-cancellation";
 
 export function AppointmentCard({
   appointment,
   featured = false,
+  onCancel,
 }: {
   appointment: Appointment;
   featured?: boolean;
+  onCancel?: (appointment: Appointment) => void;
 }) {
   const { colors } = useTheme();
+  const cancellation = patientCancellationState(appointment);
   const textColor = featured ? colors.onPrimaryContainer : colors.onSurface;
   const detailColor = featured
     ? colors.onPrimaryContainer
     : colors.onSurfaceVariant;
   return (
     <Card
+      testID={`appointment-${appointment.id}`}
       mode="outlined"
       style={{
         borderColor: colors.outlineVariant,
@@ -75,6 +80,26 @@ export function AppointmentCard({
             {MODALITY_LABELS[appointment.modality]}
           </Text>
         </View>
+        {appointment.status === "CANCELLED" && appointment.cancelReason ? (
+          <Text variant="bodyMedium" style={{ color: detailColor }}>
+            Motivo do cancelamento: {appointment.cancelReason}
+          </Text>
+        ) : null}
+        {onCancel && cancellation === "available" ? (
+          <Button
+            mode="outlined"
+            icon="calendar-remove-outline"
+            accessibilityLabel={`Cancelar consulta com ${appointment.doctor.user.name} em ${formatDateTime(appointment.startDatetime)}`}
+            textColor={colors.error}
+            onPress={() => onCancel(appointment)}
+          >
+            Cancelar consulta
+          </Button>
+        ) : onCancel && cancellation === "reception" ? (
+          <Text variant="bodySmall" style={{ color: detailColor }}>
+            Para cancelar com menos de 24 horas, fale com a recepção.
+          </Text>
+        ) : null}
       </Card.Content>
     </Card>
   );

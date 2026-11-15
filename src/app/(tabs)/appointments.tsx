@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Card, Icon, Text } from "react-native-paper";
 import { useAuth } from "@/providers/auth";
@@ -7,6 +7,7 @@ import {
   AppointmentsSchema,
   MODALITY_LABELS,
   RequestsSchema,
+  type Appointment,
 } from "@/lib/contracts";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { useResource } from "@/hooks/use-resource";
@@ -19,6 +20,7 @@ import {
   SectionHeading,
 } from "@/components/screen";
 import { StatusPill } from "@/components/status-pill";
+import { CancelAppointmentDialog } from "@/components/cancel-appointment-dialog";
 
 const SHIFT_LABELS: Record<string, string> = {
   MORNING: "Manhã",
@@ -43,6 +45,8 @@ function requestDateLabel(item: ReturnType<typeof RequestsSchema.parse>[number])
 export default function AppointmentsScreen() {
   const { request } = useAuth();
   const { colors } = useTheme();
+  const [selected, setSelected] = useState<Appointment | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const load = useCallback(async () => {
     const [appointments, requests] = await Promise.all([
       request("/appointments/mine"),
@@ -61,6 +65,15 @@ export default function AppointmentsScreen() {
       refreshing={loading}
       onRefresh={reload}
     >
+      {notice ? (
+        <Card style={{ backgroundColor: colors.primaryContainer }}>
+          <Card.Content>
+            <Text style={{ color: colors.onPrimaryContainer }} accessibilityRole="alert">
+              {notice}
+            </Text>
+          </Card.Content>
+        </Card>
+      ) : null}
       {loading && !data ? (
         <Loading />
       ) : error ? (
@@ -75,7 +88,14 @@ export default function AppointmentsScreen() {
             />
             {data.appointments.length ? (
               data.appointments.map((item) => (
-                <AppointmentCard key={item.id} appointment={item} />
+                <AppointmentCard
+                  key={item.id}
+                  appointment={item}
+                  onCancel={(appointment) => {
+                    setNotice(null);
+                    setSelected(appointment);
+                  }}
+                />
               ))
             ) : (
               <EmptyCard
@@ -150,6 +170,21 @@ export default function AppointmentsScreen() {
             )}
           </View>
         </>
+      ) : null}
+      {selected ? (
+        <CancelAppointmentDialog
+          key={selected.id}
+          appointment={selected}
+          onClose={() => {
+            setSelected(null);
+            void reload();
+          }}
+          onUpdated={(message) => {
+            setSelected(null);
+            setNotice(message);
+            void reload();
+          }}
+        />
       ) : null}
     </Screen>
   );

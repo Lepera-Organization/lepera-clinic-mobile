@@ -22,7 +22,12 @@ export const AppointmentSchema = z.object({
   durationMinutes: z.number(),
   modality: consultationModalitySchema,
   status: z.string(),
+  cancelReason: z.string().nullish(),
   doctor: nameRef,
+});
+export const CancellationResultSchema = z.object({
+  id: z.string(),
+  status: z.literal("CANCELLED"),
 });
 export const AppointmentsSchema = z.array(AppointmentSchema);
 export type Appointment = z.infer<typeof AppointmentSchema>;

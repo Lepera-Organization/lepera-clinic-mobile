@@ -25,6 +25,7 @@ jobs:
       - run: npm ci
       - run: npm run check-types
       - run: npm run lint
+      - run: npm test
       - run: npx expo install --check
       - run: npx --yes expo-doctor
       - run: npm audit --audit-level=high

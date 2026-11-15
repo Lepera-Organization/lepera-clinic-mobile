@@ -7,6 +7,7 @@ Aplicativo **nativo para pacientes**, separado do monorepo da clínica. Expo + R
 - Login com a conta existente de paciente e links para cadastro e recuperação de senha no site da clínica.
 - Início com a próxima sessão em destaque, acesso ao perfil e contadores reais de consultas e pedidos.
 - Lista de consultas e andamento das solicitações.
+- Cancelamento em **Minhas consultas**, com confirmação, motivo opcional e antecedência mínima de 24 horas. Após erro de envio, o app consulta a situação antes de permitir uma nova tentativa.
 - Calendário semanal com consultas próprias por dia, horários livres da equipe e envio de uma solicitação após confirmação.
 - Perfil com dados reais, CPF parcialmente oculto e encerramento de sessão.
 - Temas claro e escuro seguindo o sistema, com botão para alternar durante o uso.
@@ -128,6 +129,7 @@ Todas as rotas acima são relativas à base terminada em `/api`. Datas e horári
 ```powershell
 npm run check-types
 npm run lint
+npm test
 npx expo install --check
 npx expo-doctor
 npm run export:web
@@ -142,6 +144,10 @@ Em 09/11/2026, o Expo 58.0.23 passou na tipagem, no lint, nos 20 checks do Expo 
 
 A validação em dispositivo físico e a conferência do APK de distribuição fazem parte do aceite móvel da versão 1.2.
 
+Na rodada de 14/11, consolidada em **15/11/2026**, o cancelamento passou em seis testes de regras, cinco cenários de interface (320/390 px, claro/escuro) e integração com a API real em PostgreSQL sintético. Foram conferidos autorização, antecedência, motivo, liberação de vaga, auditoria, notificação, duplo envio e recuperação após falha de conexão. [Evidências e reprodução](docs/qa/cancellation.md).
+
+O APK `v0.1.0-preview.1` publicado corresponde ao commit `a7fe849` e **ainda não inclui o cancelamento**. Esta melhoria pode ser visualizada executando o código atualizado no Expo; uma nova build Android será necessária para disponibilizá-la no APK. A exportação Android verifica o bundle, mas não gera um APK instalado.
+
 ## Organização
 
 ```text
@@ -152,7 +158,7 @@ src/lib/                  API, contratos, datas e armazenamento
 src/providers/            Sessão e tema
 ```
 
-Próximas etapas incluem edição de perfil, cancelamento de consulta com confirmação, recuperação de senha dentro do aplicativo, notificações e compilação de distribuição.
+Próximas etapas incluem edição de perfil, recuperação de senha dentro do aplicativo, notificações, teste do cancelamento em aparelho físico e nova compilação de distribuição.
 
 ## Referências
 
