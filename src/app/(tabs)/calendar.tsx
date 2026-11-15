@@ -1,20 +1,25 @@
 import { useCallback, useState } from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import {
   Button,
   Card,
   Dialog,
   HelperText,
+  Icon,
   IconButton,
   Portal,
+  SegmentedButtons,
   Text,
   TextInput,
+  TouchableRipple,
 } from "react-native-paper";
 import { useAuth } from "@/providers/auth";
 import {
   AppointmentsSchema,
+  MODALITY_LABELS,
   SlotsSchema,
   type CalendarSlot,
+  type ConsultationModality,
 } from "@/lib/contracts";
 import {
   dateKey,
@@ -23,24 +28,40 @@ import {
   shiftDate,
   weekDays,
 } from "@/lib/dates";
-import { messageFor } from "@/lib/api";
+import { ApiError, messageFor } from "@/lib/api";
 import { useResource } from "@/hooks/use-resource";
 import { AppointmentCard } from "@/components/appointment-card";
-import { EmptyCard, ErrorCard, Loading, Screen } from "@/components/screen";
+import {
+  EmptyCard,
+  ErrorCard,
+  Loading,
+  Screen,
+  SectionHeading,
+} from "@/components/screen";
 import { useTheme } from "@/providers/theme";
+
 const WEEKDAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+const MODALITIES = ["IN_PERSON", "ONLINE"] as const;
+const shortDate = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: "UTC",
+  day: "2-digit",
+  month: "short",
+});
+
 export default function CalendarScreen() {
   const { request } = useAuth();
   const theme = useTheme();
   const [day, setDay] = useState(() => dateKey(new Date()));
   const [selected, setSelected] = useState<CalendarSlot | null>(null);
+  const [modality, setModality] = useState<ConsultationModality>("IN_PERSON");
   const [reason, setReason] = useState("");
   const [sending, setSending] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const days = weekDays(day);
   const from = days[0];
-  const to = shiftDate(from, 7);
+  const today = dateKey(new Date());
+  const selectedDate = formatDate(`${day}T12:00:00Z`);
   const load = useCallback(async () => {
     const requestedFrom = weekDays(day)[0];
     const params = new URLSearchParams({
@@ -74,23 +95,32 @@ export default function CalendarScreen() {
       .sort(
         (a, b) => Date.parse(a.startDatetime) - Date.parse(b.startDatetime),
       ) ?? [];
-  const slots = data?.slots.filter((slot) => dateKey(slot.start) === day) ?? [];
+  const slots =
+    data?.slots
+      .filter((slot) => dateKey(slot.start) === day)
+      .sort((a, b) => Date.parse(a.start) - Date.parse(b.start)) ?? [];
+  const canSend =
+    selected !== null &&
+    !loading &&
+    slots.some(
+      (slot) =>
+        slot.doctorId === selected.doctorId && slot.start === selected.start,
+    );
   async function sendRequest() {
-    if (!selected || sending) return;
+    if (!selected || sending || !canSend) return;
     setSending(true);
     setSubmitError(null);
     try {
-      const hour = Number(formatTime(selected.start).slice(0, 2));
+      const notes = reason.trim();
       await request("/schedule-requests", {
         method: "POST",
         body: JSON.stringify({
           type: "novo_paciente",
+          mode: "EXACT",
           preferredDoctorId: selected.doctorId,
-          preferredDate: dateKey(selected.start),
-          preferredShift:
-            hour < 12 ? "MORNING" : hour < 18 ? "AFTERNOON" : "EVENING",
-          reason:
-            `Preferência de horário: ${formatTime(selected.start)}. ${reason.trim()}`.trim(),
+          requestedStartDatetime: selected.start,
+          modality,
+          ...(notes ? { reason: notes } : {}),
         }),
       });
       setSelected(null);
@@ -98,9 +128,10 @@ export default function CalendarScreen() {
       setNotice(
         "Solicitação enviada. Aguarde a análise da recepção; o horário ainda não está reservado.",
       );
-      reload();
+      void reload();
     } catch (issue) {
       setSubmitError(messageFor(issue));
+      if (issue instanceof ApiError && issue.status === 409) void reload();
     } finally {
       setSending(false);
     }
@@ -112,65 +143,101 @@ export default function CalendarScreen() {
       refreshing={loading}
       onRefresh={reload}
     >
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <IconButton
-          icon="chevron-left"
-          accessibilityLabel="Semana anterior"
-          onPress={() => setDay(shiftDate(day, -7))}
-        />
-        <Text variant="titleSmall" style={{ flex: 1, textAlign: "center" }}>
-          {formatDate(`${from}T12:00:00Z`)} –{" "}
-          {formatDate(`${shiftDate(to, -1)}T12:00:00Z`)}
-        </Text>
-        <IconButton
-          icon="chevron-right"
-          accessibilityLabel="Próxima semana"
-          onPress={() => setDay(shiftDate(day, 7))}
-        />
-      </View>
-      <View style={{ flexDirection: "row", gap: 4 }}>
-        {days.map((value, index) => (
-          <View key={value} style={{ flex: 1, gap: 4 }}>
+      <Card mode="outlined" style={{ backgroundColor: theme.colors.surface }}>
+        <View style={styles.weekPanel}>
+          <View style={styles.weekNavigation}>
+            <IconButton
+              icon="chevron-left"
+              accessibilityLabel="Semana anterior"
+              onPress={() => setDay(shiftDate(day, -7))}
+              style={styles.weekArrow}
+            />
+            <View style={styles.weekTitle}>
+              <Text variant="labelSmall" style={{ color: theme.colors.primary }}>
+                SEMANA
+              </Text>
+              <Text variant="titleSmall" style={styles.centeredText}>
+                {shortDate.format(new Date(`${from}T12:00:00Z`))} –{" "}
+                {shortDate.format(new Date(`${days[6]}T12:00:00Z`))}
+              </Text>
+            </View>
+            <IconButton
+              icon="chevron-right"
+              accessibilityLabel="Próxima semana"
+              onPress={() => setDay(shiftDate(day, 7))}
+              style={styles.weekArrow}
+            />
+          </View>
+          <View style={styles.weekDays}>
+            {days.map((value, index) => {
+              const active = value === day;
+              const isToday = value === today;
+              const color = active
+                ? theme.colors.onPrimary
+                : theme.colors.onSurface;
+
+              return (
+                <TouchableRipple
+                  key={value}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${formatDate(`${value}T12:00:00Z`)}${isToday ? ", hoje" : ""}`}
+                  accessibilityState={{ selected: active }}
+                  onPress={() => setDay(value)}
+                  style={[
+                    styles.dayButton,
+                    active && { backgroundColor: theme.colors.primary },
+                    isToday && !active && { borderColor: theme.colors.primary },
+                  ]}
+                >
+                  <View style={styles.dayContent}>
+                    <Text variant="labelSmall" style={{ color }}>
+                      {WEEKDAYS[index]}
+                    </Text>
+                    <Text variant="titleSmall" style={{ color }}>
+                      {value.slice(-2)}
+                    </Text>
+                  </View>
+                </TouchableRipple>
+              );
+            })}
+          </View>
+          <View
+            style={[
+              styles.selectedDate,
+              { borderTopColor: theme.colors.outlineVariant },
+            ]}
+          >
+            <Icon
+              source="calendar-check-outline"
+              size={18}
+              color={theme.colors.primary}
+            />
             <Text
-              variant="labelSmall"
-              style={{
-                textAlign: "center",
-                color: theme.colors.onSurfaceVariant,
-              }}
+              variant="labelLarge"
+              style={styles.flexText}
+              accessibilityLiveRegion="polite"
             >
-              {WEEKDAYS[index]}
+              {selectedDate}
             </Text>
-            <Button
-              mode={value === day ? "contained" : "text"}
-              style={{ minWidth: 0 }}
-              contentStyle={{ paddingHorizontal: 0 }}
-              labelStyle={{ marginHorizontal: 0 }}
-              onPress={() => setDay(value)}
-              accessibilityLabel={formatDate(`${value}T12:00:00Z`)}
-              accessibilityState={{ selected: value === day }}
-            >
-              {value.slice(-2)}
+            <Button compact mode="text" onPress={() => setDay(today)}>
+              Hoje
             </Button>
           </View>
-        ))}
-      </View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <Button mode="outlined" onPress={() => setDay(dateKey(new Date()))}>
-          Hoje
-        </Button>
-        <Text variant="titleSmall">{formatDate(`${day}T12:00:00Z`)}</Text>
-      </View>
+        </View>
+      </Card>
       {notice ? (
         <Card style={{ backgroundColor: theme.colors.primaryContainer }}>
-          <Card.Content>
+          <Card.Content style={styles.inlineMessage}>
+            <Icon
+              source="check-circle-outline"
+              size={20}
+              color={theme.colors.onPrimaryContainer}
+            />
             <Text
-              style={{ color: theme.colors.onPrimaryContainer }}
+              style={[
+                styles.flexText,
+                { color: theme.colors.onPrimaryContainer },
+              ]}
               accessibilityRole="alert"
             >
               {notice}
@@ -184,7 +251,7 @@ export default function CalendarScreen() {
         <ErrorCard message={error} retry={reload} />
       ) : data ? (
         <>
-          <Text variant="titleLarge">Minhas consultas do dia</Text>
+          <SectionHeading title="Minhas consultas do dia" count={own.length} />
           {own.length ? (
             own.map((item) => (
               <AppointmentCard key={item.id} appointment={item} />
@@ -195,36 +262,67 @@ export default function CalendarScreen() {
               description="Você pode consultar outros dias ou escolher uma disponibilidade abaixo."
             />
           )}
-          <Text variant="titleLarge">Horários livres</Text>
+          <SectionHeading
+            title="Horários livres"
+            count={data.slotError ? undefined : slots.length}
+          />
           {data.slotError ? (
             <ErrorCard message={data.slotError} retry={reload} />
-          ) : null}
-          <Text>
-            A recepção precisa aprovar cada pedido. Escolher um horário não
-            reserva a vaga.
-          </Text>
-          {data.slotError ? null : slots.length ? (
-            slots.map((slot) => (
-              <Card key={`${slot.doctorId}/${slot.start}`} mode="outlined">
-                <Card.Title
-                  title={`${formatTime(slot.start)} às ${formatTime(slot.end)}`}
-                  subtitle={slot.doctorName}
+          ) : slots.length ? (
+            <>
+              <View
+                style={[
+                  styles.note,
+                  { backgroundColor: theme.colors.surfaceVariant },
+                ]}
+              >
+                <Icon
+                  source="information-outline"
+                  size={18}
+                  color={theme.colors.onSurfaceVariant}
                 />
-                <Card.Actions>
-                  <Button
-                    disabled={loading}
-                    onPress={() => {
-                      setSelected(slot);
-                      setReason("");
-                      setSubmitError(null);
-                      setNotice(null);
-                    }}
-                  >
-                    Solicitar atendimento
-                  </Button>
-                </Card.Actions>
-              </Card>
-            ))
+                <Text
+                  variant="bodySmall"
+                  style={[
+                    styles.flexText,
+                    { color: theme.colors.onSurfaceVariant },
+                  ]}
+                >
+                  A recepção analisa seu pedido antes de confirmar o horário.
+                </Text>
+              </View>
+              {slots.map((slot) => (
+                <Card
+                  key={`${slot.doctorId}/${slot.start}`}
+                  mode="outlined"
+                  style={{ backgroundColor: theme.colors.surface }}
+                >
+                  <Card.Content style={styles.slotContent}>
+                    <Text
+                      variant="titleMedium"
+                      style={{ color: theme.colors.primary }}
+                    >
+                      {formatTime(slot.start)} às {formatTime(slot.end)}
+                    </Text>
+                    <Text variant="bodyMedium">{slot.doctorName}</Text>
+                    <Button
+                      mode="outlined"
+                      icon="calendar-plus"
+                      disabled={loading}
+                      onPress={() => {
+                        setSelected(slot);
+                        setModality("IN_PERSON");
+                        setReason("");
+                        setSubmitError(null);
+                        setNotice(null);
+                      }}
+                    >
+                      Solicitar atendimento
+                    </Button>
+                  </Card.Content>
+                </Card>
+              ))}
+            </>
           ) : (
             <EmptyCard
               title="Nenhum horário livre informado"
@@ -244,15 +342,40 @@ export default function CalendarScreen() {
           <Dialog.Title>Solicitar atendimento</Dialog.Title>
           <Dialog.Content style={{ gap: 12 }}>
             {selected ? (
-              <Text>
-                {selected.doctorName} · {formatDate(selected.start)} ·{" "}
-                {formatTime(selected.start)}
-              </Text>
+              <View
+                style={[
+                  styles.bookingSummary,
+                  { backgroundColor: theme.colors.primaryContainer },
+                ]}
+              >
+                <Text
+                  variant="titleSmall"
+                  style={{ color: theme.colors.onPrimaryContainer }}
+                >
+                  {selected.doctorName}
+                </Text>
+                <Text
+                  variant="bodySmall"
+                  style={{ color: theme.colors.onPrimaryContainer }}
+                >
+                  {formatDate(selected.start)} · {formatTime(selected.start)}
+                </Text>
+              </View>
             ) : null}
             <Text>
               Seu pedido será analisado pela recepção. Isso ainda não confirma a
               consulta.
             </Text>
+            <Text variant="labelLarge">Modalidade da consulta</Text>
+            <SegmentedButtons<ConsultationModality>
+              value={modality}
+              onValueChange={setModality}
+              buttons={MODALITIES.map((value) => ({
+                value,
+                label: MODALITY_LABELS[value],
+                disabled: sending,
+              }))}
+            />
             <TextInput
               mode="outlined"
               label="Observação (opcional)"
@@ -273,8 +396,9 @@ export default function CalendarScreen() {
               Voltar
             </Button>
             <Button
+              mode="contained"
               loading={sending}
-              disabled={sending}
+              disabled={sending || !canSend}
               onPress={() => void sendRequest()}
             >
               Enviar pedido
@@ -285,3 +409,35 @@ export default function CalendarScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  weekPanel: { padding: 10, gap: 10 },
+  weekNavigation: { flexDirection: "row", alignItems: "center" },
+  weekArrow: { width: 44, height: 44, margin: 0 },
+  weekTitle: { flex: 1, alignItems: "center", gap: 2 },
+  centeredText: { textAlign: "center" },
+  weekDays: { flexDirection: "row", gap: 3 },
+  dayButton: {
+    flex: 1,
+    minHeight: 56,
+    borderWidth: 1,
+    borderColor: "transparent",
+    borderRadius: 12,
+    overflow: "hidden",
+    justifyContent: "center",
+  },
+  dayContent: { alignItems: "center", gap: 2 },
+  selectedDate: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingTop: 4,
+    paddingHorizontal: 4,
+  },
+  flexText: { flex: 1 },
+  inlineMessage: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  note: { padding: 12, borderRadius: 12, flexDirection: "row", gap: 8 },
+  slotContent: { gap: 8 },
+  bookingSummary: { borderRadius: 12, padding: 12, gap: 4 },
+});

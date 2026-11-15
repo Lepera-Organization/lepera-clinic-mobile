@@ -1,12 +1,67 @@
-import { useCallback, useState } from "react";
-import { Button, Card, Divider, List, Text } from "react-native-paper";
+import { Fragment, useCallback, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { Avatar, Button, Card, Divider, Icon, Text } from "react-native-paper";
 import { useAuth } from "@/providers/auth";
+import { useTheme } from "@/providers/theme";
 import { ProfileSchema } from "@/lib/contracts";
 import { messageFor } from "@/lib/api";
 import { useResource } from "@/hooks/use-resource";
-import { ErrorCard, Loading, Screen } from "@/components/screen";
+import { ErrorCard, Loading, Screen, SectionHeading } from "@/components/screen";
+
+type ProfileField = { label: string; value: string; icon: string };
+
+function ProfileDetails({
+  title,
+  fields,
+}: {
+  title: string;
+  fields: ProfileField[];
+}) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.section}>
+      <SectionHeading title={title} />
+      <Card mode="outlined">
+        <Card.Content>
+          {fields.map(({ label, value, icon }, index) => (
+            <Fragment key={label}>
+              {index > 0 && <Divider />}
+              <View style={styles.field}>
+                <View
+                  accessible={false}
+                  aria-hidden
+                  style={[
+                    styles.fieldIcon,
+                    { backgroundColor: colors.secondaryContainer },
+                  ]}
+                >
+                  <Icon
+                    source={icon}
+                    size={20}
+                    color={colors.onSecondaryContainer}
+                  />
+                </View>
+                <View style={styles.fieldText}>
+                  <Text
+                    variant="labelMedium"
+                    style={{ color: colors.onSurfaceVariant }}
+                  >
+                    {label}
+                  </Text>
+                  <Text variant="bodyLarge">{value}</Text>
+                </View>
+              </View>
+            </Fragment>
+          ))}
+        </Card.Content>
+      </Card>
+    </View>
+  );
+}
+
 export default function ProfileScreen() {
   const { request, logout } = useAuth();
+  const { colors } = useTheme();
   const load = useCallback(
     async () => ProfileSchema.parse(await request("/profile/me")),
     [request],
@@ -14,6 +69,15 @@ export default function ProfileScreen() {
   const { data, loading, error, reload } = useResource(load);
   const [signingOut, setSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+
+  const initials = (data?.name ?? "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0))
+    .join("")
+    .toLocaleUpperCase("pt-BR");
+
   async function signOut() {
     setSigningOut(true);
     setLogoutError(null);
@@ -37,56 +101,85 @@ export default function ProfileScreen() {
       ) : error ? (
         <ErrorCard message={error} retry={reload} />
       ) : data ? (
-        <Card>
-          <Card.Content>
-            <Text variant="titleLarge">{data.name}</Text>
-            <List.Item
-              title="E-mail"
-              description={data.email}
-              left={(props) => <List.Icon {...props} icon="email-outline" />}
-            />
-            <Divider />
-            <List.Item
-              title="CPF"
-              description={
-                data.cpf ? `•••.•••.•••-${data.cpf.slice(-2)}` : "Não informado"
-              }
-              left={(props) => (
-                <List.Icon {...props} icon="card-account-details-outline" />
-              )}
-            />
-            <Divider />
-            <List.Item
-              title="Telefone"
-              description={data.patient?.phones[0]?.phone ?? "Não informado"}
-              left={(props) => <List.Icon {...props} icon="phone-outline" />}
-            />
-            <Divider />
-            <List.Item
-              title="Profissional de referência"
-              description={
-                data.patient?.responsibleDoctor?.user.name ??
-                "A definir pela clínica"
-              }
-              left={(props) => <List.Icon {...props} icon="doctor" />}
-            />
-            <Divider />
-            <List.Item
-              title="Convênio"
-              description={data.patient?.insuranceProvider ?? "Particular"}
-              left={(props) => (
-                <List.Icon {...props} icon="shield-account-outline" />
-              )}
-            />
-          </Card.Content>
-        </Card>
+        <>
+          <Card
+            mode="contained"
+            style={{ backgroundColor: colors.primaryContainer }}
+          >
+            <Card.Content style={styles.identity}>
+              <Avatar.Text
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                aria-hidden
+                label={initials || "P"}
+                size={52}
+                color={colors.onPrimary}
+                style={{ backgroundColor: colors.primary }}
+              />
+              <View style={styles.fieldText}>
+                <Text
+                  variant="labelMedium"
+                  style={{ color: colors.onPrimaryContainer }}
+                >
+                  Conta de paciente
+                </Text>
+                <Text
+                  variant="titleLarge"
+                  style={{ color: colors.onPrimaryContainer }}
+                >
+                  {data.name}
+                </Text>
+              </View>
+            </Card.Content>
+          </Card>
+          <ProfileDetails
+            title="Dados da conta"
+            fields={[
+              { label: "E-mail", value: data.email, icon: "email-outline" },
+              {
+                label: "CPF",
+                value: data.cpf
+                  ? `•••.•••.•••-${data.cpf.slice(-2)}`
+                  : "Não informado",
+                icon: "card-account-details-outline",
+              },
+              {
+                label: "Telefone",
+                value: data.patient?.phones[0]?.phone ?? "Não informado",
+                icon: "phone-outline",
+              },
+            ]}
+          />
+          <ProfileDetails
+            title="Meu atendimento"
+            fields={[
+              {
+                label: "Profissional de referência",
+                value:
+                  data.patient?.responsibleDoctor?.user.name ??
+                  "A definir pela clínica",
+                icon: "doctor",
+              },
+              {
+                label: "Convênio",
+                value: data.patient?.insuranceProvider ?? "Particular",
+                icon: "shield-account-outline",
+              },
+            ]}
+          />
+        </>
       ) : null}
       {logoutError ? (
-        <Text accessibilityRole="alert">{logoutError}</Text>
+        <Text accessibilityRole="alert" style={{ color: colors.error }}>
+          {logoutError}
+        </Text>
       ) : null}
       <Button
         mode="outlined"
         icon="logout"
+        textColor={colors.error}
+        style={{ borderColor: colors.outlineVariant }}
+        contentStyle={styles.signOut}
         disabled={signingOut}
         loading={signingOut}
         onPress={() => void signOut()}
@@ -96,3 +189,23 @@ export default function ProfileScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  identity: { flexDirection: "row", alignItems: "center", gap: 14 },
+  section: { gap: 12 },
+  field: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 12,
+  },
+  fieldIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  fieldText: { flex: 1, minWidth: 0, gap: 3 },
+  signOut: { minHeight: 48 },
+});

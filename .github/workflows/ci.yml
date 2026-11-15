@@ -1,0 +1,33 @@
+name: Mobile CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_PUBLIC_REQUIRE_API_URL: "1"
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run check-types
+      - run: npm run lint
+      - run: npm test
+      - run: npx expo install --check
+      - run: npx --yes expo-doctor
+      - run: npm audit --audit-level=high
+      - run: npm run export:web -- --max-workers 2
+      - run: npm run export:android -- --max-workers 2

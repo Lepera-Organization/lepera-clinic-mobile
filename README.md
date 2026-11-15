@@ -4,41 +4,44 @@ Aplicativo **nativo para pacientes**, separado do monorepo da clínica. Expo + R
 
 ## O que já está implementado
 
-- Login com a conta existente de paciente. Contas da equipe são recusadas no aplicativo.
-- Início com próxima consulta e contadores reais de consultas e pedidos.
+- Login com a conta existente de paciente e links para cadastro e recuperação de senha no site da clínica.
+- Início com a próxima sessão em destaque, acesso ao perfil e contadores reais de consultas e pedidos.
 - Lista de consultas e andamento das solicitações.
+- Cancelamento em **Minhas consultas**, com confirmação, motivo opcional e antecedência mínima de 24 horas. Após erro de envio, o app consulta a situação antes de permitir uma nova tentativa.
 - Calendário semanal com consultas próprias por dia, horários livres da equipe e envio de uma solicitação após confirmação.
 - Perfil com dados reais, CPF parcialmente oculto e encerramento de sessão.
 - Temas claro e escuro seguindo o sistema, com botão para alternar durante o uso.
 - Carregamento, mensagens de erro, atualização ao voltar para uma aba e gesto de puxar para atualizar.
 
-**Uma solicitação não reserva a vaga.** A recepção analisa o pedido e confirma o agendamento no sistema existente. O horário escolhido é enviado como preferência no motivo, pois a API atual recebe uma data e um turno.
+A recepção recebe o horário escolhido e a modalidade solicitada. A vaga é confirmada após a análise do pedido.
+
+O login e o início adaptam os modelos do Clinical Project à identidade verde-petróleo da Leperapia. [Login no Figma](https://www.figma.com/design/ULPrWNUl7Fo9ITcJCmuNIC/Clinical-Project?node-id=357-99) · [Início do paciente no Figma](https://www.figma.com/design/ULPrWNUl7Fo9ITcJCmuNIC/Clinical-Project?node-id=366-326)
 
 ## Tecnologia e versão
 
 | Parte            | Base                                                    |
 | ---------------- | ------------------------------------------------------- |
-| Expo             | SDK 57, template oficial `expo-template-default@sdk-57` |
-| React Native     | Versão compatível definida pelo template oficial        |
+| Expo             | SDK 58                                                  |
+| React Native     | 0.88                                                    |
 | Navegação        | Expo Router, abas e rotas protegidas                    |
 | Interface        | React Native Paper 5 + tema MD3 verde-petróleo          |
 | Sessão nativa    | Expo SecureStore (Keychain/Keystore)                    |
 | Respostas da API | Validação com Zod e TypeScript estrito                  |
 
-O SDK 57 foi escolhido para uso com **Expo Go** durante a transição do SDK 58. As versões exatas instaladas estão em `package-lock.json`; não substitua versões nativas por `latest` manualmente. Use `npx expo install` ao adicionar módulos.
+As versões exatas estão no `package-lock.json`. Use `npx expo install` para adicionar módulos compatíveis com o SDK. [Notas do SDK 58](https://expo.dev/changelog/sdk-58)
 
 ## Rodar no celular com Expo Go
 
-Pré-requisitos: Node.js **22.13 ou superior** (prefira uma versão LTS), npm, Expo Go compatível com SDK 57 no celular e computador/celular na mesma rede Wi-Fi.
+Use Node.js 22.13+, 24.3+ ou 26+, npm e uma versão do Expo Go compatível com o SDK 58. Mantenha o celular e o computador na mesma rede. [Requisitos do SDK 58](https://expo.dev/changelog/sdk-58#tool-version-bumps)
 
 ```powershell
 cd F:\projeto\lepera-clinic-mobile
 npm ci
 Copy-Item .env.example .env
-npm start
+npm start -- --go --lan
 ```
 
-Leia o QR code com Expo Go no Android ou com a câmera/Expo Go no iPhone. Se o Expo Go pedir identificação, entre com a conta Expo usada para abrir o projeto. Se a rede impedir a conexão LAN, tente `npx expo start --tunnel` seguindo a orientação do terminal.
+Leia o QR code com Expo Go no Android ou com a câmera no iPhone. No iPhone físico, use a mesma conta no Expo Go e no Expo CLI. Se precisar de túnel, rode `npx expo start --go --tunnel`. [Guia do Expo Go](https://docs.expo.dev/get-started/start-developing/)
 
 Por padrão, o aplicativo usa o backend já publicado:
 
@@ -48,7 +51,7 @@ EXPO_PUBLIC_API_URL=https://lepera-clinic-backend.vercel.app/api
 
 Essa URL **inclui `/api`** e não precisa de barra no final. A variável é pública e embarcada no aplicativo: nunca coloque senhas, chaves privadas ou credenciais de banco em `EXPO_PUBLIC_*`.
 
-Use a conta de paciente já fornecida pela clínica. Não crie um seed ou outro banco para o aplicativo: ele utiliza a mesma API e os mesmos dados do portal. Não há senha predefinida no código.
+Use um perfil de paciente provisionado no ambiente da API escolhido. Para desenvolvimento, configure uma instância isolada da API com dados de demonstração.
 
 ## Backend local, Android e iOS
 
@@ -68,6 +71,39 @@ npm run android # Emulador Android preparado ou dispositivo conectado
 npm run ios     # Simulador iOS requer macOS
 npm run web     # Prévia no navegador
 ```
+
+Para a prévia web com autenticação, configure `WEB_URL` na API local com a origem aberta no navegador.
+
+## Perfis de build Android
+
+Vincule o repositório ao projeto EAS da equipe com `npx eas-cli@latest init`. Configure `EXPO_PUBLIC_API_URL` com a API isolada nos ambientes `development` e `preview` do EAS. Esses perfis exigem uma URL explícita. [Ambientes do EAS](https://docs.expo.dev/eas/environment-variables/)
+
+```powershell
+npx eas-cli@latest build --platform android --profile development
+npx eas-cli@latest build --platform android --profile preview
+npx eas-cli@latest build --platform android --profile production
+```
+
+`development` gera um cliente para abrir o projeto com `npm start -- --dev-client --lan`. `preview` gera um APK de distribuição interna. `production` gera um AAB com numeração remota do Android. Registre o commit junto ao APK entregue para teste. [Configuração do EAS Build](https://docs.expo.dev/build/eas-json/)
+
+### APK de demonstração na rede local
+
+Quando houver um APK em [Releases](https://github.com/GuxtavoPereira/lepera-clinic-mobile/releases), baixe o arquivo no Android e abra-o para instalar **Leperapia Paciente (Prévia)**. A instalação é separada da edição normal. O aplicativo abre sem Expo Go ou Metro. Para entrar e consultar horários, mantenha o dispositivo na rede da API de demonstração indicada na release. Use somente contas fictícias.
+
+Para recompilar com seu próprio banco de demonstração, prepare o Android SDK e o Java conforme a documentação do Expo. Use uma cópia limpa do repositório para que os arquivos nativos sejam gerados para a variante certa. Com a API isolada já acessível na rede local, rode no PowerShell:
+
+```powershell
+npm.cmd ci
+$env:EXPO_PUBLIC_LEPERAPIA_LAN_PREVIEW = "1"
+$env:EXPO_PUBLIC_REQUIRE_API_URL = "1"
+$env:EXPO_PUBLIC_API_URL = "http://192.168.1.100:3333/api"
+npx.cmd expo prebuild --platform android --no-install
+Push-Location android
+.\gradlew.bat :app:assembleRelease
+Pop-Location
+```
+
+Troque o IP e a porta pelos da sua API. O APK sai em `android/app/build/outputs/apk/release/`. A opção de prévia permite HTTP apenas no IP privado configurado, oculta os links de cadastro e recuperação que abririam o site público e impede o uso da API padrão. A assinatura local serve para testes. [Compilação local do Expo](https://docs.expo.dev/guides/local-app-development/) · [API, migrações e seed de demonstração](https://github.com/GuxtavoPereira/lepera-clinic)
 
 ## Sessão e privacidade
 
@@ -93,6 +129,7 @@ Todas as rotas acima são relativas à base terminada em `/api`. Datas e horári
 ```powershell
 npm run check-types
 npm run lint
+npm test
 npx expo install --check
 npx expo-doctor
 npm run export:web
@@ -103,11 +140,15 @@ npm run export:android
 
 ## Verificações desta entrega
 
-Em 19/10/2026 passaram a conferência de tipos, o lint, `expo install --check`, os **21 itens do Expo Doctor**, a exportação web e o empacotamento JavaScript Android/Hermes. A exportação Android não é um APK e não significa que o aplicativo já foi executado em aparelho físico. A conferência no Expo Go e em emulador/dispositivo permanece como próxima validação prática.
+Em 09/11/2026, o Expo 58.0.23 passou na tipagem, no lint, nos 20 checks do Expo Doctor e nas exportações web e Android. A prévia web autenticou uma conta fictícia no banco isolado. O teste do calendário conferiu horário exato, modalidade, conflito de vaga e leitura de solicitações antigas.
 
-## Dependências e manutenção
+A validação em dispositivo físico e a conferência do APK de distribuição fazem parte do aceite móvel da versão 1.2.
 
-A conferência inicial do SDK57 encontrou avisos de segurança transitivos no ecossistema Expo/Metro (braces, decode-uri-component, node-forge e uuid), propagados para 29 entradas no `npm audit`. As sugestões automáticas incluíam regressões incompatíveis de Expo/React Native; não foi aplicado `npm audit fix --force`. A revisão dessas dependências e a atualização coordenada do SDK fazem parte da preparação para distribuição. Isso não equivale a declarar o aplicativo auditado ou pronto para uso com dados clínicos reais.
+Na rodada de 14/11, consolidada em **15/11/2026**, o cancelamento passou em seis testes de regras, cinco cenários de interface (320/390 px, claro/escuro) e integração com a API real em PostgreSQL sintético. Foram conferidos autorização, antecedência, motivo, liberação de vaga, auditoria, notificação, duplo envio e recuperação após falha de conexão. [Evidências e reprodução](docs/qa/cancellation.md).
+
+O APK `v0.1.0-preview.1` publicado corresponde ao commit `a7fe849` e **ainda não inclui o cancelamento**. Esta melhoria pode ser visualizada executando o código atualizado no Expo; uma nova build Android será necessária para disponibilizá-la no APK. A exportação Android verifica o bundle, mas não gera um APK instalado.
+
+Em 15/11/2026, as dependências foram alinhadas ao **Expo 58.0.25**. Lint, tipos, seis testes de regras, cinco cenários de interface, Expo Doctor 20/20 e exportações web/Android passaram novamente. A auditoria não encontrou alertas altos/críticos; os dez alertas moderados transitivos estão registrados nas [evidências](docs/qa/cancellation.md#limites).
 
 ## Organização
 
@@ -119,12 +160,12 @@ src/lib/                  API, contratos, datas e armazenamento
 src/providers/            Sessão e tema
 ```
 
-Próximas etapas: edição de perfil, cancelamento de consulta com confirmação, fluxo completo de recuperação de senha após o serviço de e-mail estar disponível, notificações e compilação de distribuição.
+Próximas etapas incluem edição de perfil, recuperação de senha dentro do aplicativo, notificações, teste do cancelamento em aparelho físico e nova compilação de distribuição.
 
 ## Referências
 
 - [Criar projeto Expo](https://docs.expo.dev/get-started/create-a-project/)
-- [Documentação do SDK 57](https://docs.expo.dev/versions/v57.0.0/)
-- [SecureStore](https://docs.expo.dev/versions/v57.0.0/sdk/securestore/)
+- [Documentação do SDK 58](https://docs.expo.dev/versions/v58.0.0/)
+- [SecureStore](https://docs.expo.dev/versions/v58.0.0/sdk/securestore/)
 - [Autenticação e rotas protegidas](https://docs.expo.dev/router/advanced/authentication/)
 - [React Native Paper](https://github.com/callstack/react-native-paper)

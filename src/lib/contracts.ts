@@ -1,5 +1,11 @@
 import { z } from "zod";
 const nameRef = z.object({ user: z.object({ name: z.string() }) });
+const consultationModalitySchema = z.enum(["IN_PERSON", "ONLINE"]);
+export type ConsultationModality = z.infer<typeof consultationModalitySchema>;
+export const MODALITY_LABELS: Record<ConsultationModality, string> = {
+  IN_PERSON: "Presencial",
+  ONLINE: "Online",
+};
 export const UserSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -14,9 +20,14 @@ export const AppointmentSchema = z.object({
   id: z.string(),
   startDatetime: z.string(),
   durationMinutes: z.number(),
-  modality: z.enum(["IN_PERSON", "ONLINE"]),
+  modality: consultationModalitySchema,
   status: z.string(),
+  cancelReason: z.string().nullish(),
   doctor: nameRef,
+});
+export const CancellationResultSchema = z.object({
+  id: z.string(),
+  status: z.literal("CANCELLED"),
 });
 export const AppointmentsSchema = z.array(AppointmentSchema);
 export type Appointment = z.infer<typeof AppointmentSchema>;
@@ -27,6 +38,8 @@ export const RequestsSchema = z.array(
     preferredDate: z.string().nullable(),
     preferredShift: z.string().nullable(),
     preferredDoctor: nameRef.nullable(),
+    requestedStartDatetime: z.iso.datetime({ offset: true }).nullish(),
+    modality: consultationModalitySchema.nullish(),
     reason: z.string().nullable(),
   }),
 );
