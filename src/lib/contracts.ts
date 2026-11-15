@@ -45,10 +45,23 @@ export const RequestsSchema = z.array(
 );
 export const ProfileSchema = UserSchema.extend({
   cpf: z.string().nullable(),
+  birthDate: z.string().nullish(),
   patient: z
     .object({
       insuranceProvider: z.string().nullable(),
+      insuranceNumber: z.string().nullish(),
+      emergencyContactName: z.string().nullish(),
+      emergencyContactPhone: z.string().nullish(),
       phones: z.array(z.object({ phone: z.string() })),
+      addresses: z.array(z.object({
+        street: z.string(),
+        number: z.string(),
+        complement: z.string().nullish(),
+        neighborhood: z.string(),
+        city: z.string(),
+        state: z.string(),
+        zipCode: z.string(),
+      })).default([]),
       responsibleDoctor: nameRef.nullable(),
     })
     .nullable(),

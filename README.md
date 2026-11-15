@@ -9,7 +9,7 @@ Aplicativo **nativo para pacientes**, separado do monorepo da clínica. Expo + R
 - Lista de consultas e andamento das solicitações.
 - Cancelamento em **Minhas consultas**, com confirmação, motivo opcional e antecedência mínima de 24 horas. Após erro de envio, o app consulta a situação antes de permitir uma nova tentativa.
 - Calendário semanal com consultas próprias por dia, horários livres da equipe e envio de uma solicitação após confirmação.
-- Perfil com dados reais, CPF parcialmente oculto e encerramento de sessão.
+- Perfil com dados reais, CPF parcialmente oculto, edição agrupada de dados pessoais/contato/endereço/convênio/emergência e encerramento de sessão. Erros aparecem nos campos; gravações são conferidas no servidor antes da confirmação.
 - Temas claro e escuro seguindo o sistema, com botão para alternar durante o uso.
 - Carregamento, mensagens de erro, atualização ao voltar para uma aba e gesto de puxar para atualizar.
 
@@ -117,6 +117,8 @@ A prévia web mantém o token apenas em memória: recarregar a página exige nov
 | ----------------------------------------------------------------- | ------------------------------------------- |
 | `POST /auth/login`                                                | Autenticação                                |
 | `GET /profile/me`                                                 | Conta e perfil do paciente                  |
+| `PATCH /patients/me`                                              | Atualizar somente os próprios dados alterados |
+| `PATCH /appointments/:id/cancel`                                  | Cancelar consulta própria elegível          |
 | `GET /appointments/mine`                                          | Consultas próprias                          |
 | `GET /schedule-requests/mine`                                     | Solicitações próprias                       |
 | `GET /appointments/available-slots?from=AAAA-MM-DD&to=AAAA-MM-DD` | Horários livres, com limite final exclusivo |
@@ -146,9 +148,11 @@ A validação em dispositivo físico e a conferência do APK de distribuição f
 
 Na rodada de 14/11, consolidada em **15/11/2026**, o cancelamento passou em seis testes de regras, cinco cenários de interface (320/390 px, claro/escuro) e integração com a API real em PostgreSQL sintético. Foram conferidos autorização, antecedência, motivo, liberação de vaga, auditoria, notificação, duplo envio e recuperação após falha de conexão. [Evidências e reprodução](docs/qa/cancellation.md).
 
-O APK `v0.1.0-preview.1` publicado corresponde ao commit `a7fe849` e **ainda não inclui o cancelamento**. Esta melhoria pode ser visualizada executando o código atualizado no Expo; uma nova build Android será necessária para disponibilizá-la no APK. A exportação Android verifica o bundle, mas não gera um APK instalado.
+O APK `v0.1.0-preview.1` publicado corresponde ao commit `a7fe849` e **ainda não inclui o cancelamento nem a edição de perfil**. Essas melhorias podem ser visualizadas executando o código atualizado no Expo; uma nova build Android será necessária para disponibilizá-las no APK. A exportação Android verifica o bundle, mas não gera um APK instalado.
 
 Em 15/11/2026, as dependências foram alinhadas ao **Expo 58.0.25**. Lint, tipos, seis testes de regras, cinco cenários de interface, Expo Doctor 20/20 e exportações web/Android passaram novamente. A auditoria não encontrou alertas altos/críticos; os dez alertas moderados transitivos estão registrados nas [evidências](docs/qa/cancellation.md#limites).
+
+Na etapa seguinte de 15/11, a edição de perfil passou em nove testes unitários adicionais (**15 totais**), sete cenários de interface e integração real em banco sintético. Todos os grupos de campos foram salvos/reabertos; conferidos limites, CPF bloqueado, dados de outro paciente e preservação dos registros anteriores. Cinco cenários de cancelamento passaram novamente. [Reprodução, evidências e limites do perfil](docs/qa/profile.md).
 
 ## Organização
 
@@ -160,7 +164,7 @@ src/lib/                  API, contratos, datas e armazenamento
 src/providers/            Sessão e tema
 ```
 
-Próximas etapas incluem edição de perfil, recuperação de senha dentro do aplicativo, notificações, teste do cancelamento em aparelho físico e nova compilação de distribuição.
+Próximas etapas incluem recuperação de senha dentro do aplicativo, notificações, teste do perfil/cancelamento em aparelho físico e nova compilação de distribuição. A edição faz conferência de alterações antes de salvar, mas controle atômico de concorrência no servidor ainda é pendente.
 
 ## Referências
 

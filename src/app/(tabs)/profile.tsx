@@ -3,7 +3,9 @@ import { StyleSheet, View } from "react-native";
 import { Avatar, Button, Card, Divider, Icon, Text } from "react-native-paper";
 import { useAuth } from "@/providers/auth";
 import { useTheme } from "@/providers/theme";
-import { ProfileSchema } from "@/lib/contracts";
+import type { Profile } from "@/lib/contracts";
+import { EditProfileDialog } from "@/components/edit-profile-dialog";
+import { profileToForm } from "@/lib/profile-form";
 import { messageFor } from "@/lib/api";
 import { useResource } from "@/hooks/use-resource";
 import { ErrorCard, Loading, Screen, SectionHeading } from "@/components/screen";
@@ -60,15 +62,17 @@ function ProfileDetails({
 }
 
 export default function ProfileScreen() {
-  const { request, logout } = useAuth();
+  const { refreshProfile, logout } = useAuth();
   const { colors } = useTheme();
   const load = useCallback(
-    async () => ProfileSchema.parse(await request("/profile/me")),
-    [request],
+    () => refreshProfile(),
+    [refreshProfile],
   );
   const { data, loading, error, reload } = useResource(load);
   const [signingOut, setSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Profile | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const initials = (data?.name ?? "")
     .trim()
@@ -96,6 +100,7 @@ export default function ProfileScreen() {
       refreshing={loading}
       onRefresh={reload}
     >
+      {notice ? <Text accessibilityRole="alert" style={{ color: colors.primary }}>{notice}</Text> : null}
       {loading && !data ? (
         <Loading />
       ) : error ? (
@@ -132,6 +137,9 @@ export default function ProfileScreen() {
               </View>
             </Card.Content>
           </Card>
+          <Button mode="contained" icon="account-edit-outline" onPress={() => { setNotice(null); setEditing(data); }}>
+            Editar meus dados
+          </Button>
           <ProfileDetails
             title="Dados da conta"
             fields={[
@@ -142,6 +150,11 @@ export default function ProfileScreen() {
                   ? `•••.•••.•••-${data.cpf.slice(-2)}`
                   : "Não informado",
                 icon: "card-account-details-outline",
+              },
+              {
+                label: "Nascimento",
+                value: profileToForm(data).birthDate || "Não informado",
+                icon: "cake-variant-outline",
               },
               {
                 label: "Telefone",
@@ -165,8 +178,25 @@ export default function ProfileScreen() {
                 value: data.patient?.insuranceProvider ?? "Particular",
                 icon: "shield-account-outline",
               },
+              {
+                label: "Número do plano",
+                value: data.patient?.insuranceNumber || "Não informado",
+                icon: "card-text-outline",
+              },
             ]}
           />
+          <ProfileDetails title="Contato de emergência" fields={[
+            { label: "Contato ou responsável", value: data.patient?.emergencyContactName || "Não informado", icon: "account-outline" },
+            { label: "Telefone do contato", value: data.patient?.emergencyContactPhone || "Não informado", icon: "phone-outline" },
+          ]} />
+          {data.patient?.addresses[0] ? <ProfileDetails title="Endereço" fields={[
+            { label: "Endereço cadastrado", value: [
+              `${data.patient.addresses[0].street}, ${data.patient.addresses[0].number}`,
+              data.patient.addresses[0].complement,
+              `${data.patient.addresses[0].neighborhood} · ${data.patient.addresses[0].city}/${data.patient.addresses[0].state}`,
+              `CEP ${data.patient.addresses[0].zipCode}`,
+            ].filter(Boolean).join("\n"), icon: "map-marker-outline" },
+          ]} /> : null}
         </>
       ) : null}
       {logoutError ? (
@@ -186,6 +216,11 @@ export default function ProfileScreen() {
       >
         Sair da conta
       </Button>
+      {editing ? <EditProfileDialog
+        profile={editing}
+        onClose={() => { setEditing(null); void reload(); }}
+        onSaved={message => { setEditing(null); setNotice(message); void reload(); }}
+      /> : null}
     </Screen>
   );
 }

@@ -19,6 +19,7 @@ type Auth = {
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   request: (path: string, init?: RequestInit) => Promise<unknown>;
+  refreshProfile: () => Promise<Profile>;
 };
 const Context = createContext<Auth | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -93,11 +94,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession({ token: result.accessToken, user });
     setRestoreError(null);
   }, []);
+  const token = session?.token;
+  const userId = session?.user.id;
   const request = useCallback(
     async (path: string, init?: RequestInit) => {
-      if (!session) throw new ApiError(401, "Entre novamente para continuar.");
+      if (!token) throw new ApiError(401, "Entre novamente para continuar.");
       try {
-        return await fetchJson(path, session.token, init);
+        return await fetchJson(path, token, init);
       } catch (error) {
         if (error instanceof ApiError && error.status === 401) {
           setSession(null);
@@ -106,11 +109,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw error;
       }
     },
-    [session],
+    [token],
   );
+  const refreshProfile = useCallback(async () => {
+    const user = ProfileSchema.parse(await request("/profile/me"));
+    if (user.id !== userId || user.role !== "PATIENT" || !user.patient) {
+      throw new Error("Não foi possível confirmar seu perfil de paciente. Entre novamente.");
+    }
+    setSession(current => current && current.token === token && current.user.id === user.id
+      ? { ...current, user } : current);
+    return user;
+  }, [request, token, userId]);
   const value = useMemo(
-    () => ({ session, loading, restoreError, restore, login, logout, request }),
-    [session, loading, restoreError, restore, login, logout, request],
+    () => ({ session, loading, restoreError, restore, login, logout, request, refreshProfile }),
+    [session, loading, restoreError, restore, login, logout, request, refreshProfile],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
