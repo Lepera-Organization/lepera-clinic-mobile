@@ -110,6 +110,10 @@ Troque o IP e a porta pelos da sua API. O APK sai em `android/app/build/outputs/
 
 Em Android/iOS, **somente o token** é persistido no SecureStore; a senha nunca é salva pelo aplicativo. Na abertura, a conta é confirmada novamente com `GET /profile/me`. Um retorno 401 em chamada autenticada encerra a sessão local. Falhas de conexão ao restaurar a sessão permitem tentar novamente sem apagar o token.
 
+As operações de sessão têm identificação própria e acesso ordenado ao armazenamento. Respostas atrasadas de uma conta anterior não encerram o login atual nem entregam dados às telas. **Sair da conta** remove o acesso às telas imediatamente; se o aparelho não conseguir apagar o token, o app fica bloqueado com opção de tentar novamente. Essa tentativa conclui a limpeza e não restaura o acesso anterior. Antes de aceitar um login, o app verifica se a identidade e o perfil de paciente correspondem à resposta de autenticação.
+
+Falhas do SecureStore foram simuladas em testes do controlador; a comprovação no Android real permanece pendente. Se o armazenamento continuar falhando e o processo for encerrado, não há garantia de exclusão persistente do token. O logout atual é local e não revoga um token copiado no servidor. [Evidências e limites da sessão](docs/qa/session.md).
+
 A prévia web mantém o token apenas em memória: recarregar a página exige novo login. Isso evita representar armazenamento de navegador como equivalente ao Keychain/Keystore. O backend continua responsável por autenticação e permissões dos dados.
 
 ## Integração existente
@@ -162,6 +166,8 @@ Na etapa seguinte de 15/11, a edição de perfil passou em nove testes unitário
 Em **16/11/2026**, os avisos passaram em seis testes unitários adicionais (**21 totais**), oito cenários de interface (320/390 px, claro/escuro) e seis grupos de integração/preservação com NestJS/PostgreSQL local. Leitura persistida, acesso por paciente, consulta específica, avisos antigos, sessão expirada, falhas de rede e atualização entre acessos foram conferidos. Os sete cenários de perfil e cinco de cancelamento passaram novamente, assim como lint, tipos e bundles web/Android. [Reprodução, evidências e limites dos avisos](docs/qa/notifications.md).
 
 Os avisos atualizam ao abrir a aba, retornar ao aplicativo e usar **Atualizar avisos** ou puxar para atualizar. O contador inclui todos os não lidos, embora a lista mostre apenas os 50 mais recentes. Não há atualização em tempo real, push, permissão de notificações do aparelho ou lembretes programados nesta entrega.
+
+Na revisão de sessão de **16/11/2026**, foram acrescentados 18 testes (**39 totais**), seis cenários de interface e cinco grupos de integração/preservação com a API real local. O erro de uma resposta 401 antiga derrubar um novo login foi reproduzido antes da correção. Desativação, troca de papel e redefinição real de senha encerraram as telas privadas na próxima verificação; resposta antiga, troca de conta e armazenamento com falhas foram conferidos. Os 20 cenários anteriores de perfil/cancelamento/avisos passaram novamente. [Roteiros reproduzíveis e validações ainda pendentes](docs/qa/session.md).
 
 ## Organização
 

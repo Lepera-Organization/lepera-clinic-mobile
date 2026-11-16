@@ -6,11 +6,10 @@ export const API_URL = (
   process.env.EXPO_PUBLIC_API_URL?.trim() || defaultApiUrl
 ).replace(/\/$/, "");
 export class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    message: string,
-  ) {
+  readonly status: number;
+  constructor(status: number, message: string) {
     super(message);
+    this.status = status;
   }
 }
 function errorMessage(body: unknown): string | null {
