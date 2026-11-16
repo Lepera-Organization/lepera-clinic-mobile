@@ -3,6 +3,9 @@ import { StyleSheet, View } from "react-native";
 import { Icon } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/providers/theme";
+import { NotificationsProvider, useNotifications } from "@/providers/notifications";
+import { useAuth } from "@/providers/auth";
+import { unreadBadge, unreadLabel } from "@/lib/notifications";
 
 const tabs = [
   { name: "index", title: "Início", icon: "home-outline", activeIcon: "home" },
@@ -19,6 +22,12 @@ const tabs = [
     activeIcon: "calendar-month",
   },
   {
+    name: "notifications",
+    title: "Avisos",
+    icon: "bell-outline",
+    activeIcon: "bell",
+  },
+  {
     name: "profile",
     title: "Perfil",
     icon: "account-outline",
@@ -27,7 +36,13 @@ const tabs = [
 ] as const;
 
 export default function TabsLayout() {
+  const { session } = useAuth();
+  return <NotificationsProvider key={session?.user.id}><PatientTabs /></NotificationsProvider>;
+}
+
+function PatientTabs() {
   const { colors } = useTheme();
+  const { count } = useNotifications();
   const { bottom } = useSafeAreaInsets();
   return (
     <Tabs
@@ -50,6 +65,8 @@ export default function TabsLayout() {
           name={name}
           options={{
             title,
+            tabBarBadge: name === "notifications" ? unreadBadge(count) : undefined,
+            tabBarAccessibilityLabel: name === "notifications" ? `Avisos. ${unreadLabel(count)}` : title,
             tabBarIcon: ({ color, focused }) => (
               <View
                 style={[

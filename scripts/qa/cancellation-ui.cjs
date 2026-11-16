@@ -35,6 +35,7 @@ async function check(browser, mode, width, colorScheme) {
     const req = route.request();
     const endpoint = new URL(req.url()).pathname;
     if (endpoint === '/api/auth/login') return route.fulfill({ json: { accessToken: 'fixture-token', user: profile } });
+    if (endpoint === '/api/notifications/unread-count') return route.fulfill({ json: { count: 0 } });
     if (endpoint === '/api/profile/me') return route.fulfill({ json: profile });
     if (endpoint === '/api/appointments/mine') {
       reads++;

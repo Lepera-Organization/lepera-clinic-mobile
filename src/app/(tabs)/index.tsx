@@ -14,9 +14,12 @@ import {
   SectionHeading,
 } from "@/components/screen";
 import { useTheme } from "@/providers/theme";
+import { useNotifications } from "@/providers/notifications";
+import { unreadLabel } from "@/lib/notifications";
 export default function HomeScreen() {
   const { session, request } = useAuth();
   const { colors } = useTheme();
+  const { count, countError, reloadCount } = useNotifications();
   const load = useCallback(async () => {
     const [rawAppointments, rawRequests] = await Promise.all([
       request("/appointments/mine"),
@@ -60,8 +63,16 @@ export default function HomeScreen() {
       title={`Olá, ${session?.user.name.trim().split(/\s+/)[0] || "paciente"}!`}
       subtitle="Que bom te ver por aqui. Sua jornada de cuidado continua."
       refreshing={loading}
-      onRefresh={reload}
+      onRefresh={() => { void reload(); void reloadCount(); }}
     >
+      <Card mode="outlined">
+        <Card.Content style={styles.section}>
+          <Text variant="titleMedium">Avisos da clínica</Text>
+          <Text variant="bodyMedium">{unreadLabel(count)}</Text>
+          {countError ? <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>Abra os avisos para tentar atualizar a contagem.</Text> : null}
+          <Button mode="outlined" icon="bell-outline" onPress={() => router.navigate("/notifications")}>Ver meus avisos</Button>
+        </Card.Content>
+      </Card>
       {loading && !data ? (
         <Loading />
       ) : error ? (

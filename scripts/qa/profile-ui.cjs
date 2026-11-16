@@ -23,6 +23,7 @@ async function check(browser, mode, width, colorScheme) {
   await page.route('**/api/**', async route => {
     const request = route.request(), endpoint = new URL(request.url()).pathname;
     if (endpoint === '/api/auth/login') return route.fulfill({ json: { accessToken: 'fixture-token', user: profile } });
+    if (endpoint === '/api/notifications/unread-count') return route.fulfill({ json: { count: 0 } });
     if (endpoint === '/api/profile/me') {
       if (failNextRead) { failNextRead = false; return route.abort('failed'); }
       return route.fulfill({ json: profile });

@@ -67,6 +67,19 @@ export const ProfileSchema = UserSchema.extend({
     .nullable(),
 });
 export type Profile = z.infer<typeof ProfileSchema>;
+export const NotificationSchema = z.object({
+  id: z.string().min(1),
+  appointmentId: z.string().nullish(),
+  type: z.string(),
+  title: z.string(),
+  message: z.string(),
+  isRead: z.boolean(),
+  createdAt: z.iso.datetime({ offset: true }),
+});
+export const NotificationsSchema = z.array(NotificationSchema);
+export type PatientNotification = z.infer<typeof NotificationSchema>;
+export const UnreadCountSchema = z.object({ count: z.number().int().nonnegative() });
+export const MarkReadSchema = z.object({ ok: z.literal(true) });
 export const SlotsSchema = z.object({
   items: z.array(
     z.object({

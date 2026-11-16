@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Card, Icon, Text } from "react-native-paper";
+import { router, useLocalSearchParams } from "expo-router";
+import { Button, Card, Icon, Text } from "react-native-paper";
 import { useAuth } from "@/providers/auth";
 import { useTheme } from "@/providers/theme";
 import {
@@ -21,6 +22,7 @@ import {
 } from "@/components/screen";
 import { StatusPill } from "@/components/status-pill";
 import { CancelAppointmentDialog } from "@/components/cancel-appointment-dialog";
+import { appointmentFocus } from "@/lib/notifications";
 
 const SHIFT_LABELS: Record<string, string> = {
   MORNING: "Manhã",
@@ -45,6 +47,9 @@ function requestDateLabel(item: ReturnType<typeof RequestsSchema.parse>[number])
 export default function AppointmentsScreen() {
   const { request } = useAuth();
   const { colors } = useTheme();
+  const params = useLocalSearchParams<{ appointment?: string | string[] }>();
+  const focused = params.appointment !== undefined;
+  const focusedId = appointmentFocus(params.appointment);
   const [selected, setSelected] = useState<Appointment | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const load = useCallback(async () => {
@@ -58,6 +63,8 @@ export default function AppointmentsScreen() {
     };
   }, [request]);
   const { data, loading, error, reload } = useResource(load);
+  // Always resolve a notice against the patient's own list, never an unrestricted detail endpoint.
+  const appointments = data?.appointments.filter(item => !focused || item.id === focusedId) ?? [];
   return (
     <Screen
       title="Minhas consultas"
@@ -80,14 +87,21 @@ export default function AppointmentsScreen() {
         <ErrorCard message={error} retry={reload} />
       ) : data ? (
         <>
-          <View style={styles.section}>
+          {focused ? (
+            <View style={styles.section}>
+              <Text variant="titleMedium">Consulta do aviso</Text>
+              <Button mode="outlined" onPress={() => router.replace("/appointments")}>Ver todas as consultas</Button>
+              <Button onPress={() => router.navigate("/notifications")}>Voltar aos avisos</Button>
+            </View>
+          ) : null}
+          <View style={styles.section} testID="appointments-list">
             <SectionHeading
               title="Consultas"
               subtitle="Próximos atendimentos e histórico"
-              count={data.appointments.length}
+              count={appointments.length}
             />
-            {data.appointments.length ? (
-              data.appointments.map((item) => (
+            {appointments.length ? (
+              appointments.map((item) => (
                 <AppointmentCard
                   key={item.id}
                   appointment={item}
@@ -99,12 +113,12 @@ export default function AppointmentsScreen() {
               ))
             ) : (
               <EmptyCard
-                title="Nenhuma consulta cadastrada"
-                description="Seus agendamentos aparecerão aqui após a confirmação da recepção."
+                title={focused ? "Consulta não disponível" : "Nenhuma consulta cadastrada"}
+                description={focused ? "Não encontramos esta consulta no seu cadastro. O aviso pode estar desatualizado. Confira suas consultas ou fale com a recepção." : "Seus agendamentos aparecerão aqui após a confirmação da recepção."}
               />
             )}
           </View>
-          <View style={styles.section}>
+          {!focused ? <View style={styles.section}>
             <SectionHeading
               title="Solicitações"
               subtitle="Andamento dos pedidos enviados à recepção"
@@ -168,7 +182,7 @@ export default function AppointmentsScreen() {
                 description="Escolha um horário livre no calendário para solicitar atendimento."
               />
             )}
-          </View>
+          </View> : null}
         </>
       ) : null}
       {selected ? (
