@@ -2,7 +2,7 @@
   "expo": {
     "name": "Leperapia Paciente",
     "slug": "lepera-clinic-mobile",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "scheme": "leperapiapaciente",
     "userInterfaceStyle": "automatic",
@@ -11,7 +11,8 @@
       "bundleIdentifier": "com.leperapia.paciente"
     },
     "android": {
-      "package": "com.leperapia.paciente"
+      "package": "com.leperapia.paciente",
+      "versionCode": 2
     },
     "web": {
       "output": "static"

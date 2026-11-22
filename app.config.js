@@ -1,6 +1,12 @@
 const { isIPv4 } = require("node:net");
 
 module.exports = ({ config }) => {
+  if (process.env.LEPERAPIA_ONLINE_BUILD === "1") {
+    if (process.env.EXPO_PUBLIC_LEPERAPIA_LAN_PREVIEW === "1" ||
+        process.env.EXPO_PUBLIC_API_URL !== "https://lepera-clinic-backend.vercel.app/api") {
+      throw new Error("A edição online exige a API HTTPS publicada e não pode usar a prévia LAN.");
+    }
+  }
   if (process.env.EXPO_PUBLIC_LEPERAPIA_LAN_PREVIEW !== "1") {
     return config;
   }

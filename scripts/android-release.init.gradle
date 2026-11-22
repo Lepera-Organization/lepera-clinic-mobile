@@ -1,0 +1,17 @@
+// Local release signing. Credentials stay outside the repository and app bundle.
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('com.android.application') {
+        project.extensions.getByName('androidComponents').finalizeDsl { android ->
+            def required = ['LEPERAPIA_KEYSTORE', 'LEPERAPIA_STORE_PASSWORD', 'LEPERAPIA_KEY_ALIAS', 'LEPERAPIA_KEY_PASSWORD']
+            required.each { name ->
+                if (!System.getenv(name)) throw new GradleException("Missing signing environment variable: " + name)
+            }
+            def releaseKey = android.signingConfigs.maybeCreate('leperapiaRelease')
+            releaseKey.storeFile = new File(System.getenv('LEPERAPIA_KEYSTORE'))
+            releaseKey.storePassword = System.getenv('LEPERAPIA_STORE_PASSWORD')
+            releaseKey.keyAlias = System.getenv('LEPERAPIA_KEY_ALIAS')
+            releaseKey.keyPassword = System.getenv('LEPERAPIA_KEY_PASSWORD')
+            android.buildTypes.getByName('release').signingConfig = releaseKey
+        }
+    }
+}

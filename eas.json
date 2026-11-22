@@ -21,6 +21,17 @@
         "EXPO_PUBLIC_REQUIRE_API_URL": "1"
       }
     },
+    "online": {
+      "distribution": "internal",
+      "environment": "production",
+      "android": { "buildType": "apk" },
+      "env": {
+        "LEPERAPIA_ONLINE_BUILD": "1",
+        "EXPO_PUBLIC_REQUIRE_API_URL": "1",
+        "EXPO_PUBLIC_LEPERAPIA_LAN_PREVIEW": "0",
+        "EXPO_PUBLIC_API_URL": "https://lepera-clinic-backend.vercel.app/api"
+      }
+    },
     "production": {
       "autoIncrement": true,
       "environment": "production",

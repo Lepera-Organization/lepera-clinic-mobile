@@ -4,7 +4,7 @@ Aplicativo **nativo para pacientes**, separado do monorepo da clínica. Expo + R
 
 ## O que já está implementado
 
-- Login com a conta existente de paciente e links para cadastro e recuperação de senha no site da clínica.
+- Login com a conta existente de paciente, cadastro no site e recuperação de senha dentro do aplicativo. O link recebido por e-mail pode ser colado na tela nativa para definir a nova senha.
 - Início com a próxima sessão em destaque, acesso ao perfil e contadores reais de consultas e pedidos.
 - Lista de consultas e andamento das solicitações.
 - Cancelamento em **Minhas consultas**, com confirmação, motivo opcional e antecedência mínima de 24 horas. Após erro de envio, o app consulta a situação antes de permitir uma nova tentativa.
@@ -76,6 +76,22 @@ npm run web     # Prévia no navegador
 Para a prévia web com autenticação, configure `WEB_URL` na API local com a origem aberta no navegador.
 
 ## Perfis de build Android
+
+### APK conectado à clínica publicada
+
+O perfil **online** gera um APK com `https://lepera-clinic-backend.vercel.app/api` embarcado. Ele funciona pela internet, sem computador ligado, Expo Go ou API local. Use a mesma conta de **paciente** do site. Contas de administração, recepção e profissionais continuam no portal web.
+
+```powershell
+npx eas-cli@latest build --platform android --profile online
+```
+
+A edição online usa `com.leperapia.paciente`, versão **0.2.0 (2)**. A antiga prévia LAN usa outro identificador (`com.leperapia.paciente.preview`) e pode ser desinstalada após instalar a nova. Trocar um arquivo `.env` no computador **não altera um APK já instalado**.
+
+Alternativa local: `scripts/build-android-online.ps1` prepara a API publicada e compila o APK assinado. Execute em uma cópia isolada com dependências, Java e Android SDK instalados; forneça `LEPERAPIA_KEYSTORE`, `LEPERAPIA_STORE_PASSWORD`, `LEPERAPIA_KEY_ALIAS` e `LEPERAPIA_KEY_PASSWORD` somente no ambiente privado. O script recusa assinatura ausente. Não versione a chave nem as senhas. O pacote sai em `android/app/build/outputs/apk/release/app-release.apk`; ARM64 é o padrão. [Compilação local assinada](https://docs.expo.dev/guides/local-app-production/).
+
+No Windows com scripts bloqueados, use `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-android-online.ps1` nesta execução, sem alterar a política do computador.
+
+### Ambientes de desenvolvimento
 
 Vincule o repositório ao projeto EAS da equipe com `npx eas-cli@latest init`. Configure `EXPO_PUBLIC_API_URL` com a API isolada nos ambientes `development` e `preview` do EAS. Esses perfis exigem uma URL explícita. [Ambientes do EAS](https://docs.expo.dev/eas/environment-variables/)
 
