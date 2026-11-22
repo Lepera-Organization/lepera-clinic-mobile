@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { router } from "expo-router";
 import {
   KeyboardAvoidingView,
   Linking,
@@ -47,7 +48,7 @@ export default function LoginScreen() {
       setSaving(false);
     }
   }
-  function openClinicPage(path: "/auth/forgot-password" | "/auth/register") {
+  function openClinicPage(path: "/auth/register") {
     void Linking.openURL(`${clinicSite}${path}`).catch(() => {
       setError("Não foi possível abrir o site da clínica. Tente novamente.");
     });
@@ -149,7 +150,7 @@ export default function LoginScreen() {
                 style={styles.recovery}
                 contentStyle={styles.touchTarget}
                 disabled={saving}
-                onPress={() => openClinicPage("/auth/forgot-password")}
+                onPress={() => router.navigate("/forgot-password")}
               >
                 Esqueci minha senha
               </Button>
