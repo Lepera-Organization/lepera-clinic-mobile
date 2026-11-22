@@ -1,6 +1,6 @@
 # Run from an isolated build copy with Java/Android SDK configured.
 # Signing credentials must be supplied privately through environment variables.
-param([string]$Architectures = 'arm64-v8a', [string]$NativeInitScript = '')
+param([string]$Architectures = 'arm64-v8a,x86_64', [string]$NativeInitScript = '')
 $ErrorActionPreference = 'Stop'
 foreach ($name in @('LEPERAPIA_KEYSTORE','LEPERAPIA_STORE_PASSWORD','LEPERAPIA_KEY_ALIAS','LEPERAPIA_KEY_PASSWORD')) {
     if (-not [Environment]::GetEnvironmentVariable($name)) { throw "Missing signing variable: $name" }

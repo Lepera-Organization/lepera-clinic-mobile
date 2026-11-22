@@ -87,7 +87,7 @@ npx eas-cli@latest build --platform android --profile online
 
 A edição online usa `com.leperapia.paciente`, versão **0.2.0 (2)**. A antiga prévia LAN usa outro identificador (`com.leperapia.paciente.preview`) e pode ser desinstalada após instalar a nova. Trocar um arquivo `.env` no computador **não altera um APK já instalado**.
 
-Alternativa local: `scripts/build-android-online.ps1` prepara a API publicada e compila o APK assinado. Execute em uma cópia isolada com dependências, Java e Android SDK instalados; forneça `LEPERAPIA_KEYSTORE`, `LEPERAPIA_STORE_PASSWORD`, `LEPERAPIA_KEY_ALIAS` e `LEPERAPIA_KEY_PASSWORD` somente no ambiente privado. O script recusa assinatura ausente. Não versione a chave nem as senhas. O pacote sai em `android/app/build/outputs/apk/release/app-release.apk`; ARM64 é o padrão. [Compilação local assinada](https://docs.expo.dev/guides/local-app-production/).
+Alternativa local: `scripts/build-android-online.ps1` prepara a API publicada e compila o APK assinado. Execute em uma cópia isolada com dependências, Java e Android SDK instalados; forneça `LEPERAPIA_KEYSTORE`, `LEPERAPIA_STORE_PASSWORD`, `LEPERAPIA_KEY_ALIAS` e `LEPERAPIA_KEY_PASSWORD` somente no ambiente privado. O script recusa assinatura ausente. Não versione a chave nem as senhas. O pacote sai em `android/app/build/outputs/apk/release/app-release.apk`; O padrão inclui ARM64 (celulares) e x86_64 (emuladores). [Compilação local assinada](https://docs.expo.dev/guides/local-app-production/).
 
 No Windows com scripts bloqueados, use `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-android-online.ps1` nesta execução, sem alterar a política do computador.
 
