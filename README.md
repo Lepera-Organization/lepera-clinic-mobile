@@ -2,6 +2,10 @@
 
 Aplicativo **nativo para pacientes**, separado do monorepo da clínica. Expo + React Native + Expo Router com componentes **React Native Paper 5 (Material Design 3)**. Sem WebView, imagens de referência ou dados simulados na interface.
 
+**[⬇️ Baixar APK 0.2.0 conectado à API publicada](https://github.com/GuxtavoPereira/lepera-clinic/releases/download/android-v0.2.0-online.1/leperapia-paciente-0.2.0-online.apk)** · [Release e checksum](https://github.com/GuxtavoPereira/lepera-clinic/releases/tag/android-v0.2.0-online.1)
+
+Validação funcional pelo usuário, conforme solicitação de 23/11. O APK não está homologado em aparelho físico. [Registro da build](docs/qa/android-online.md).
+
 ## O que já está implementado
 
 - Login com a conta existente de paciente, cadastro no site e recuperação de senha dentro do aplicativo. O link recebido por e-mail pode ser colado na tela nativa para definir a nova senha.
