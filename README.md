@@ -122,10 +122,13 @@ npx expo start
 
 | Nome Completo | GitHub | Responsabilidade Principal (4 Pilares) |
 | --- | --- | --- |
-| **Gustavo Pereira** | [@GuxtavoPereira](https://github.com/GuxtavoPereira) | **Arquitetura & Hooks / Dados:** Sessão segura (`SecureStore`), Biometria (`DeviceLockGate`), Sensores Nativos (`Camera`, `Location`, `Notifications`) e CI/CD |
-| **Clemerson dos Santos** | [@Clemers0n](https://github.com/Clemers0n) | **Mobile Frontend Developer:** Telas de Consultas, Calendário, Cancelamento 24h, Perfil e Modo Offline (`AsyncStorage`) |
+| **Gustavo Pereira Lima** | [@GuxtavoPereira](https://github.com/GuxtavoPereira) | **Arquitetura & Hooks / Dados:** Sessão segura (`SecureStore`), Biometria (`DeviceLockGate`), Sensores Nativos (`Camera`, `Location`, `Notifications`) e CI/CD |
 | **Ary Gustavo Almeida Monteiro** | [@Ary-Gustavo](https://github.com/Ary-Gustavo) | **UI/UX & Design System:** Tema Material Design 3 verde-petróleo, Ergonomia Mobile-First (`Drawer` + `Tabs` + `Haptics`) e Acessibilidade |
-| **Giglio** | [@PYTHOOONN](https://github.com/PYTHOOONN) | **QA & Documentação:** Testes no Expo Go, suíte de 50 testes automatizados, `README.md` e Documento dos 4 Pilares |
+| **Nathanael Santos Do Prado Pires** | [@nathan060](https://github.com/nathan060) | **Arquitetura & Integração de Dados:** Contratos da API (`Zod`), fluxos de autenticação e sincronização com o ecossistema Leperapia Clinic |
+| **Clemerson dos Santos Coutinho** | [@Clemers0n](https://github.com/Clemers0n) | **Mobile Frontend Developer:** Telas de Consultas, Calendário, Cancelamento 24h, Perfil e Modo Offline (`AsyncStorage`) |
+| **Kauã César Duarte dos Santos** | [Lepera-Organization](https://github.com/Lepera-Organization) | **Mobile Frontend Developer:** Implementação de telas, componentes de formulário, listagens e navegação com Expo Router |
+| **Giovana Giglio Silva de Andrade** | [@PYTHOOONN](https://github.com/PYTHOOONN) | **QA & Documentação:** Testes no Expo Go, suíte de 50 testes automatizados, `README.md` e Documento dos 4 Pilares |
+| **Dárlley Alves de Almeida** | [@owdarlley](https://github.com/owdarlley) | **QA & Validação Mobile:** Testes funcionais em dispositivo físico, revisão de fluxos nativos e apoio à documentação técnica |
 
 ---
 

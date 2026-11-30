@@ -65,10 +65,13 @@ A instalação no smartphone é justificada por **7 recursos nativos de hardware
 
 | Nome Completo | Perfil do GitHub | Papel Principal na Squad |
 | --- | --- | --- |
-| **Gustavo Pereira** | [@GuxtavoPereira](https://github.com/GuxtavoPereira) | Arquitetura Mobile, Sessão Segura (`SecureStore` / Biometria), Integração API/Hardware (`Camera`, `Location`, `Notifications`) e CI/CD |
-| **Clemerson dos Santos** | [@Clemers0n](https://github.com/Clemers0n) | Mobile Frontend Developer, Fluxos de Agendamento/Calendário, Cancelamento 24h e Persistência Offline (`AsyncStorage`) |
+| **Gustavo Pereira Lima** | [@GuxtavoPereira](https://github.com/GuxtavoPereira) | Arquitetura Mobile, Sessão Segura (`SecureStore` / Biometria), Integração API/Hardware (`Camera`, `Location`, `Notifications`) e CI/CD |
 | **Ary Gustavo Almeida Monteiro** | [@Ary-Gustavo](https://github.com/Ary-Gustavo) | UI/UX & Design System Material Design 3 (`React Native Paper`), Ergonomia Tátil (`Drawer` + `Tabs` + `Haptics`) e Acessibilidade |
-| **Giglio** | [@PYTHOOONN](https://github.com/PYTHOOONN) | QA & Documentação, Bateria de Testes no Expo Go / Node Test Runner, Validação de Contratos Zod e Benchmarking |
+| **Nathanael Santos Do Prado Pires** | [@nathan060](https://github.com/nathan060) | Arquitetura & Integração de Dados, Contratos `Zod` e Integração com a API da Leperapia Clinic |
+| **Clemerson dos Santos Coutinho** | [@Clemers0n](https://github.com/Clemers0n) | Mobile Frontend Developer, Fluxos de Agendamento/Calendário, Cancelamento 24h e Persistência Offline (`AsyncStorage`) |
+| **Kauã César Duarte dos Santos** | [Lepera-Organization](https://github.com/Lepera-Organization) | Mobile Frontend Developer, Implementação de Telas, Formulários, Listagens e Transições no Expo Router |
+| **Giovana Giglio Silva de Andrade** | [@PYTHOOONN](https://github.com/PYTHOOONN) | QA & Documentação, Bateria de Testes no Expo Go / Node Test Runner, Validação de Contratos e Benchmarking |
+| **Dárlley Alves de Almeida** | [@owdarlley](https://github.com/owdarlley) | QA & Validação Mobile, Testes Manuais em Dispositivo Físico, Revisão de Fluxos Nativos e Documentação |
 
 *(Observação: Preencha o número de matrícula/RGM ao lado de cada nome caso o formulário de submissão da turma exija na capa do PDF).*
 
