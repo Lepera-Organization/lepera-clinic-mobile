@@ -2,7 +2,7 @@ import { ApiError, messageFor } from "./api.ts";
 import { LoginSchema, ProfileSchema, type Profile } from "./contracts.ts";
 
 export type Session = { token: string; user: Profile };
-type State = { session: Session | null; loading: boolean; restoreError: string | null; revision: number };
+type State = { session: Session | null; loading: boolean; restoreError: string | null; revision: number; signedInWithPassword: boolean };
 type Dependencies = {
   fetch: (path: string, token?: string, init?: RequestInit) => Promise<unknown>;
   readToken: () => Promise<string | null>;
@@ -14,7 +14,7 @@ const stale = () => new Error("A sessão mudou. Entre novamente para continuar."
 
 /** Owns session transitions and serializes storage, independently of React/native UI. */
 export function createAuthController(deps: Dependencies) {
-  let state: State = { session: null, loading: true, restoreError: null, revision: 0 };
+  let state: State = { session: null, loading: true, restoreError: null, revision: 0, signedInWithPassword: false };
   const listeners = new Set<() => void>();
   let storageTail: Promise<unknown> = Promise.resolve();
   let needsClear = false;
@@ -26,7 +26,7 @@ export function createAuthController(deps: Dependencies) {
   const check = (revision: number) => { if (!current(revision)) throw stale(); };
   const begin = (loading: boolean) => {
     const revision = state.revision + 1;
-    publish({ revision, session: null, loading, restoreError: null });
+    publish({ revision, session: null, loading, restoreError: null, signedInWithPassword: false });
     return revision;
   };
   function stored<T>(operation: () => Promise<T>): Promise<T> {
@@ -100,7 +100,7 @@ export function createAuthController(deps: Dependencies) {
         }
       });
       check(revision);
-      publish({ session: { token: result.accessToken, user } });
+      publish({ session: { token: result.accessToken, user }, signedInWithPassword: true });
     } catch (error) {
       if (!current(revision)) throw stale();
       if (needsClear) publish({ restoreError: cleanupMessage });

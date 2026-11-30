@@ -173,6 +173,7 @@ export default function LoginScreen() {
             </Button>
           </Card.Content>
         </Card>
+        {Platform.OS !== "web" ? <Button icon="clipboard-check-outline" onPress={() => router.navigate("/prepare")}>Preparar minha visita offline</Button> : null}
         {!lanPreview ? (
           <View style={styles.signup}>
             <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>

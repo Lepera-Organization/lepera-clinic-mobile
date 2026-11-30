@@ -5,15 +5,18 @@ import { formatDateTime } from "@/lib/dates";
 import { useTheme } from "@/providers/theme";
 import { StatusPill } from "@/components/status-pill";
 import { patientCancellationState } from "@/lib/appointment-cancellation";
+import { AppointmentReminderButton } from "@/components/appointment-reminder-button";
 
 export function AppointmentCard({
   appointment,
   featured = false,
   onCancel,
+  showReminder = false,
 }: {
   appointment: Appointment;
   featured?: boolean;
   onCancel?: (appointment: Appointment) => void;
+  showReminder?: boolean;
 }) {
   const { colors } = useTheme();
   const cancellation = patientCancellationState(appointment);
@@ -85,6 +88,7 @@ export function AppointmentCard({
             Motivo do cancelamento: {appointment.cancelReason}
           </Text>
         ) : null}
+        {showReminder ? <AppointmentReminderButton appointment={appointment} /> : null}
         {onCancel && cancellation === "available" ? (
           <Button
             mode="outlined"

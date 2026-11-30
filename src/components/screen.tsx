@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+import { OpenPatientMenu } from "@/providers/patient-menu";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -28,6 +29,7 @@ export function Screen({
   onProfilePress?: () => void;
 }) {
   const theme = useTheme();
+  const openMenu = useContext(OpenPatientMenu);
   const toggleTheme = useToggleTheme();
   const brandFill = theme.dark
     ? theme.colors.primaryContainer
@@ -80,6 +82,7 @@ export function Screen({
           )}
           <View style={styles.headerRow}>
             <View style={styles.brand}>
+              {openMenu ? <IconButton accessibilityLabel="Abrir menu do paciente" icon="menu" iconColor={branded ? brandInk : undefined} onPress={openMenu} /> : null}
               <View
                 style={[
                   styles.brandMark,

@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
+import { router } from "expo-router";
 import { Avatar, Button, Card, Divider, Icon, Text } from "react-native-paper";
 import { useAuth } from "@/providers/auth";
 import { useTheme } from "@/providers/theme";
@@ -140,6 +141,15 @@ export default function ProfileScreen() {
           <Button mode="contained" icon="account-edit-outline" onPress={() => { setNotice(null); setEditing(data); }}>
             Editar meus dados
           </Button>
+          {Platform.OS !== "web" ? (
+            <Button
+              mode="outlined"
+              icon="fingerprint"
+              onPress={() => router.navigate("/security")}
+            >
+              Bloqueio biométrico do aplicativo
+            </Button>
+          ) : null}
           <ProfileDetails
             title="Dados da conta"
             fields={[

@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import * as Haptics from "expo-haptics";
 import { Button, Card, HelperText, Text, TextInput } from "react-native-paper";
 import { useAuth } from "@/providers/auth";
 import { useTheme } from "@/providers/theme";
@@ -24,6 +25,7 @@ import {
   patientCancellationState,
 } from "@/lib/appointment-cancellation";
 import { formatDateTime } from "@/lib/dates";
+import { disableReminder } from "@/lib/appointment-reminders";
 
 export function CancelAppointmentDialog({
   appointment,
@@ -68,7 +70,10 @@ export function CancelAppointmentDialog({
       if (result.id !== current.id) {
         throw new Error("Não foi possível confirmar a situação desta consulta.");
       }
-      onUpdated("Consulta cancelada. O horário foi liberado e a equipe foi avisada.");
+      const reminderRemoved = await disableReminder(current).then(() => true, () => false);
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => undefined);
+      onUpdated(reminderRemoved ? "Consulta cancelada. O horário foi liberado e a equipe foi avisada."
+        : "Consulta cancelada. Atualize a lista para remover o lembrete deste aparelho.");
     } catch (cause) {
       // A timeout may happen after the server commits. Read before allowing another write.
       setNeedsRefresh(true);

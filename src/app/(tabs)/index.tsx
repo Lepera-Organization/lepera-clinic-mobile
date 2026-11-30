@@ -109,6 +109,15 @@ export default function HomeScreen() {
             >
               Acompanhar minhas solicitações
             </Button>
+            <Button
+              mode="outlined"
+              icon="qrcode-scan"
+              style={[styles.button, { borderColor: colors.outlineVariant }]}
+              contentStyle={styles.secondaryButton}
+              onPress={() => router.navigate("/visit")}
+            >
+              Minha visita (QR, GPS e modo offline)
+            </Button>
           </View>
           <View style={styles.section}>
             <SectionHeading title="Seu acompanhamento" />

@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState } from "react-native";
 import { usePathname } from "expo-router";
 import { useAuth } from "@/providers/auth";
-import { UnreadCountSchema } from "@/lib/contracts";
+import { AppointmentsSchema, UnreadCountSchema } from "@/lib/contracts";
+import { hasAppointmentReminders, reconcileReminders, remindersAvailable } from "@/lib/appointment-reminders";
 import { messageFor } from "@/lib/api";
 
 type NotificationCount = {
@@ -35,6 +36,20 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     void reloadCount();
     return invalidate;
   }, [pathname, reloadCount, invalidate]);
+  useEffect(() => {
+    if (!remindersAvailable) return;
+    let current = true;
+    async function syncScheduled() {
+      if (!await hasAppointmentReminders() || !current) return;
+      const appointments = AppointmentsSchema.parse(await request("/appointments/mine"));
+      if (current) await reconcileReminders(appointments);
+    }
+    // An offline launch preserves scheduled alerts until an authenticated refresh succeeds.
+    const sync = () => { void syncScheduled().catch(() => undefined); };
+    sync();
+    const listener = AppState.addEventListener("change", state => { if (state === "active") sync(); });
+    return () => { current = false; listener.remove(); };
+  }, [request]);
   useEffect(() => {
     const listener = AppState.addEventListener("change", state => {
       if (state === "active") void reloadCount();

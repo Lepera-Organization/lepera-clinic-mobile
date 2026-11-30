@@ -2,7 +2,7 @@
   "expo": {
     "name": "Leperapia Paciente",
     "slug": "lepera-clinic-mobile",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "scheme": "leperapiapaciente",
     "userInterfaceStyle": "automatic",
@@ -12,12 +12,40 @@
     },
     "android": {
       "package": "com.leperapia.paciente",
-      "versionCode": 2
+      "versionCode": 3
     },
     "web": {
       "output": "static"
     },
-    "plugins": ["expo-router", "expo-secure-store", "expo-splash-screen", "expo-status-bar"],
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-splash-screen",
+      "expo-status-bar",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Use a câmera para ler o QR da Leperapia Clinic.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Use sua localização para marcar e localizar a vaga onde estacionou.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Permitir que a Leperapia Clinic use o Face ID para desbloquear o portal do paciente."
+        }
+      ],
+      "expo-notifications"
+    ],
     "experiments": {
       "typedRoutes": true
     }

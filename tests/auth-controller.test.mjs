@@ -38,6 +38,16 @@ test('startup verifies the saved token before exposing a patient; storage contai
   assert.equal(f.auth.getSnapshot().loading, false);
   assert.equal(f.token, 'a'); assert.deepEqual(f.saves, []);
 });
+test('the local lock may accept a new password login but never mistakes a restored token for one', async () => {
+  const f = fixture();
+  await f.login('a');
+  assert.equal(f.auth.getSnapshot().signedInWithPassword, true);
+  await f.auth.restore();
+  assert.equal(f.auth.getSnapshot().session.user.id, 'a');
+  assert.equal(f.auth.getSnapshot().signedInWithPassword, false);
+  await f.auth.logout();
+  assert.equal(f.auth.getSnapshot().signedInWithPassword, false);
+});
 test('expired token is erased and restored staff/missing patient profiles are rejected', async () => {
   for (const result of [new ApiError(401, 'Expired'), { ...profile(), role: 'ADMIN' }, { ...profile(), patient: null }]) {
     const f = fixture('a'); f.fetch = async () => { if (result instanceof Error) throw result; return result; };

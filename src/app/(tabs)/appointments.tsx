@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Button, Card, Icon, Text } from "react-native-paper";
@@ -23,6 +23,7 @@ import {
 import { StatusPill } from "@/components/status-pill";
 import { CancelAppointmentDialog } from "@/components/cancel-appointment-dialog";
 import { appointmentFocus } from "@/lib/notifications";
+import { reconcileReminders, remindersAvailable } from "@/lib/appointment-reminders";
 
 const SHIFT_LABELS: Record<string, string> = {
   MORNING: "Manhã",
@@ -63,6 +64,14 @@ export default function AppointmentsScreen() {
     };
   }, [request]);
   const { data, loading, error, reload } = useResource(load);
+  useEffect(() => {
+    if (!data || !remindersAvailable) return;
+    let subscribed = true;
+    void reconcileReminders(data.appointments).catch(() => {
+      if (subscribed) setNotice("Não foi possível conferir os lembretes do aparelho. Atualize suas consultas para tentar novamente.");
+    });
+    return () => { subscribed = false; };
+  }, [data]);
   // Always resolve a notice against the patient's own list, never an unrestricted detail endpoint.
   const appointments = data?.appointments.filter(item => !focused || item.id === focusedId) ?? [];
   return (
@@ -105,6 +114,7 @@ export default function AppointmentsScreen() {
                 <AppointmentCard
                   key={item.id}
                   appointment={item}
+                  showReminder
                   onCancel={(appointment) => {
                     setNotice(null);
                     setSelected(appointment);

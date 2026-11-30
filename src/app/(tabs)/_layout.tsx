@@ -1,4 +1,5 @@
 import { Tabs } from "expo-router";
+import { PatientMenu } from "@/components/patient-menu";
 import { StyleSheet, View } from "react-native";
 import { Icon } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -22,6 +23,12 @@ const tabs = [
     activeIcon: "calendar-month",
   },
   {
+    name: "visit",
+    title: "Visita",
+    icon: "qrcode-scan",
+    activeIcon: "qrcode-scan",
+  },
+  {
     name: "notifications",
     title: "Avisos",
     icon: "bell-outline",
@@ -37,7 +44,7 @@ const tabs = [
 
 export default function TabsLayout() {
   const { session } = useAuth();
-  return <NotificationsProvider key={session?.user.id}><PatientTabs /></NotificationsProvider>;
+  return <NotificationsProvider key={session?.user.id}><PatientMenu><PatientTabs /></PatientMenu></NotificationsProvider>;
 }
 
 function PatientTabs() {

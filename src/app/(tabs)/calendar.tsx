@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import * as Haptics from "expo-haptics";
 import {
   Button,
   Card,
@@ -8,7 +9,6 @@ import {
   Icon,
   IconButton,
   Portal,
-  SegmentedButtons,
   Text,
   TextInput,
   TouchableRipple,
@@ -16,10 +16,8 @@ import {
 import { useAuth } from "@/providers/auth";
 import {
   AppointmentsSchema,
-  MODALITY_LABELS,
   SlotsSchema,
   type CalendarSlot,
-  type ConsultationModality,
 } from "@/lib/contracts";
 import {
   dateKey,
@@ -41,7 +39,6 @@ import {
 import { useTheme } from "@/providers/theme";
 
 const WEEKDAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
-const MODALITIES = ["IN_PERSON", "ONLINE"] as const;
 const shortDate = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "UTC",
   day: "2-digit",
@@ -53,7 +50,6 @@ export default function CalendarScreen() {
   const theme = useTheme();
   const [day, setDay] = useState(() => dateKey(new Date()));
   const [selected, setSelected] = useState<CalendarSlot | null>(null);
-  const [modality, setModality] = useState<ConsultationModality>("IN_PERSON");
   const [reason, setReason] = useState("");
   const [sending, setSending] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -119,12 +115,13 @@ export default function CalendarScreen() {
           mode: "EXACT",
           preferredDoctorId: selected.doctorId,
           requestedStartDatetime: selected.start,
-          modality,
+          modality: "IN_PERSON",
           ...(notes ? { reason: notes } : {}),
         }),
       });
       setSelected(null);
       setReason("");
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       setNotice(
         "Solicitação enviada. Aguarde a análise da recepção; o horário ainda não está reservado.",
       );
@@ -310,8 +307,7 @@ export default function CalendarScreen() {
                       icon="calendar-plus"
                       disabled={loading}
                       onPress={() => {
-                        setSelected(slot);
-                        setModality("IN_PERSON");
+                        setSelected(slot);
                         setReason("");
                         setSubmitError(null);
                         setNotice(null);
@@ -366,16 +362,7 @@ export default function CalendarScreen() {
               Seu pedido será analisado pela recepção. Isso ainda não confirma a
               consulta.
             </Text>
-            <Text variant="labelLarge">Modalidade da consulta</Text>
-            <SegmentedButtons<ConsultationModality>
-              value={modality}
-              onValueChange={setModality}
-              buttons={MODALITIES.map((value) => ({
-                value,
-                label: MODALITY_LABELS[value],
-                disabled: sending,
-              }))}
-            />
+            <Text variant="labelLarge">Atendimento presencial</Text>
             <TextInput
               mode="outlined"
               label="Observação (opcional)"

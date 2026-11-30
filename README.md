@@ -8,6 +8,15 @@ Validação funcional pelo usuário, conforme solicitação de 23/11. O APK não
 
 ## O que já está implementado
 
+- **7 Recursos Nativos Exclusivos de Smartphone (Ausentes na Web):**
+  1. **Câmera & Leitura Óptica (`expo-camera`):** Scanner de QR Code em tempo real na aba **Visita** para validar o QR oficial da clínica na recepção, com pausa automática em segundo plano e feedback háptico.
+  2. **Geolocalização & Mapas (`expo-location`):** Coleta de coordenadas GPS de alta precisão, cálculo geodésico Haversine de distância até a clínica e até o ponto onde o paciente estacionou (**Onde estacionei**), com abertura direta de rota no Google Maps / Apple Maps.
+  3. **Autenticação Biométrica (`expo-local-authentication` + `expo-secure-store`):** Bloqueio automático do aplicativo ao ir para segundo plano (`DeviceLockGate`) e desbloqueio via impressão digital ou reconhecimento facial forte (`/security`).
+  4. **Notificações Locais Agendadas (`expo-notifications`):** Agendamento de lembretes na bandeja do sistema operacional 30 minutos antes da consulta (`AppointmentReminderButton`), com canal privado na tela de bloqueio, reconciliação automática e limpeza no logout.
+  5. **Feedback Tátil & Háptico (`expo-haptics`):** Vibrações mecânicas em confirmações críticas (leitura de QR, fixação de GPS, agendamento, cancelamento, desbloqueio biométrico, checklist e lembretes).
+  6. **Modo Offline & Cache Local (`@react-native-async-storage/async-storage`):** Tela **Preparar minha visita** (`/prepare`, acessível inclusive sem login ou sem conexão à internet) com checklist pré-consulta e rascunho pessoal de anotações para a sessão persistidos localmente no aparelho.
+  7. **Ergonomia Mobile-First (`react-native-drawer-layout` + `react-native-gesture-handler` + `Tabs`):** Navegação combinando gaveta lateral por gesto de arrasto (*Drawer*), barra de 6 abas inferiores (*Tabs*), *pull-to-refresh* e integração com o botão físico Voltar do Android.
+- **Documento Completo dos 4 Pilares e Divisão de Responsabilidades:** consulte [docs/qa/quatro-pilares-e-recursos-nativos.md](docs/qa/quatro-pilares-e-recursos-nativos.md).
 - Login com a conta existente de paciente, cadastro no site e recuperação de senha dentro do aplicativo. O link recebido por e-mail pode ser colado na tela nativa para definir a nova senha.
 - Início com a próxima sessão em destaque, acesso ao perfil e contadores reais de consultas e pedidos.
 - Lista de consultas e andamento das solicitações.
